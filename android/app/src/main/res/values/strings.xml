@@ -1,11 +1,25 @@
 <resources>
-  <string name="app_name">RTMON</string>
-  <string name="widget_description">Real-time system monitoring widget</string>
-  <string name="expo_splash_screen_resize_mode" translatable="false">contain</string>
-  <string name="expo_splash_screen_status_bar_translucent" translatable="false">false</string>
-  <string name="add_widget">Add widget to home screen</string>
-  <string name="allow_refresh">Allow 3-second refresh</string>
-  <string name="status_added">Widget is on your home screen</string>
-  <string name="status_not_added">Widget not added yet</string>
-  <string name="pin_unsupported">Your launcher can\'t add widgets from apps.\nLong-press the home screen → Widgets → RTMON</string>
+    <string name="app_name" translatable="false">RTMON</string>
+    <string name="widget_description">Live CPU, memory, battery and network readings</string>
+
+    <string name="label_cpu">CPU</string>
+    <string name="label_ram">RAM</string>
+    <string name="label_battery">BAT</string>
+    <string name="label_network">NET</string>
+
+    <!-- Read out by screen readers, after the name of the stat. -->
+    <string name="spoken_battery">battery</string>
+    <string name="spoken_network">network</string>
+    <string name="spoken_percent">%1$s percent</string>
+    <string name="spoken_bytes">%1$s bytes per second</string>
+    <string name="spoken_kilobytes">%1$s kilobytes per second</string>
+    <string name="spoken_megabytes">%1$s megabytes per second</string>
+    <string name="spoken_unknown">no reading</string>
+    <string name="spoken_warning">(needs attention)</string>
+
+    <string name="add_widget">Add widget to home screen</string>
+    <string name="allow_refresh">Allow 5-second refresh</string>
+    <string name="status_added">Widget is on your home screen</string>
+    <string name="status_not_added">Widget not added yet</string>
+    <string name="pin_unsupported">Your launcher can\'t add widgets from apps.\nLong-press the home screen → Widgets → RTMON</string>
 </resources>

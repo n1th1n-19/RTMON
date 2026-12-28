@@ -1,7 +1,14 @@
 <resources>
-  <!-- Widget colors - Dark theme -->
-  <color name="widget_background">#1A1A1A</color>
-  <color name="widget_label_text">#FFFFFF</color>
-  <color name="widget_graph_background">#0D0D0D</color>
-  <color name="widget_grid">#050505</color>
+    <!-- Dark theme -->
+    <color name="widget_background">#1A1A1A</color>
+    <color name="widget_ink">#FFFFFF</color>
+    <color name="widget_label">#B8B8B8</color>
+    <color name="widget_graph_background">#0D0D0D</color>
+    <color name="widget_grid">#2E2E2E</color>
+    <color name="widget_warning">#FF5A52</color>
+
+    <color name="stat_cpu">#9887EF</color>
+    <color name="stat_ram">#0AAC23</color>
+    <color name="stat_battery">#338CED</color>
+    <color name="stat_network">#D28E05</color>
 </resources>

@@ -33,11 +33,11 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Build and lint
+      - name: Test, build and lint
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease lintRelease
+          ./gradlew testReleaseUnitTest assembleRelease lintRelease
 
   build-and-release:
     # Push to main: pre-release dev build. Manual run on main: new versioned release.

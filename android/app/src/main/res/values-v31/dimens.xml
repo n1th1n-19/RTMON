@@ -1,0 +1,4 @@
+<resources>
+    <!-- Each phone sets its own widget corner size on Android 12 and up. -->
+    <dimen name="widget_radius">@android:dimen/system_app_widget_background_radius</dimen>
+</resources>

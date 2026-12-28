@@ -5,10 +5,10 @@ plugins {
 
 android {
     compileSdk 34
-    namespace 'com.nothing.systemwidget'
+    namespace 'io.github.n1th1n19.rtmon'
 
     defaultConfig {
-        applicationId 'com.nothing.systemwidget'
+        applicationId 'io.github.n1th1n19.rtmon'
         minSdk 23
         targetSdk 34
         // CI passes these (commit count, tag-derived name) so each release installs as an upgrade.
@@ -42,6 +42,9 @@ android {
             }
         }
     }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -56,5 +59,8 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'androidx.core:core-ktx:1.12.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.13'
+    testImplementation 'androidx.test:core:1.5.0'
 }

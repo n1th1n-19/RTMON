@@ -7,6 +7,12 @@ android/local.properties
 *.apk
 *.aab
 
+# Signing keys. Only the shared debug key belongs in the repo.
+*.keystore
+*.jks
+*.p12
+!android/app/debug.keystore
+
 # IDE
 .idea/
 .vscode/

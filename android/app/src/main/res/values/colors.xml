@@ -1,7 +1,15 @@
 <resources>
-    <!-- Widget colors - Light theme -->
+    <!-- Light theme. Contrast and colour-blind safety were checked as a set: keep them together. -->
     <color name="widget_background">#E8E8E8</color>
-    <color name="widget_label_text">#000000</color>
+    <color name="widget_ink">#111111</color>
+    <color name="widget_label">#4F4F4F</color>
     <color name="widget_graph_background">#FFFFFF</color>
     <color name="widget_grid">#D0D0D0</color>
+    <!-- Red means "needs attention" and nothing else. -->
+    <color name="widget_warning">#C8141C</color>
+
+    <color name="stat_cpu">#6A4CE2</color>
+    <color name="stat_ram">#008A17</color>
+    <color name="stat_battery">#257DE0</color>
+    <color name="stat_network">#C26A00</color>
 </resources>
