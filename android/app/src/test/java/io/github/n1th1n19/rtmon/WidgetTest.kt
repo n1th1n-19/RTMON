@@ -89,7 +89,7 @@ class WidgetTest {
     }
 
     @Test fun `images stay inside the memory limit`() {
-        val image = WidgetRenderer(app).render(800f, 1600f, emptyMap(), 1_000_000)
+        val image = WidgetRenderer(app).render(WidgetStyle.CLASSIC, 800f, 1600f, emptyMap(), 1_000_000)
         assertTrue(image.width.toLong() * image.height <= 1_000_000)
         assertEquals(0.5f, image.width.toFloat() / image.height, 0.01f)
     }
@@ -109,23 +109,61 @@ class WidgetTest {
         )
         for (night in listOf("notnight", "night")) {
             RuntimeEnvironment.setQualifiers("+$night")
-            for ((w, h) in listOf(220f to 220f, 330f to 170f, 180f to 110f, 330f to 330f)) {
-                save("${w.toInt()}x${h.toInt()}-$night", w, h, usual)
+            for (style in WidgetStyle.values()) {
+                for ((w, h) in listOf(330f to 170f, 157f to 157f, 157f to 72f, 330f to 76f, 330f to 330f, 110f to 40f, 250f to 110f)) {
+                    save("${style.name}-${w.toInt()}x${h.toInt()}-$night", style, w, h, usual)
+                }
+                save("${style.name}-alert-$night", style, 330f, 170f, alert)
+                save("${style.name}-alert-small-$night", style, 157f, 157f, alert)
+                save("${style.name}-alert-short-$night", style, 250f, 110f, mapOf(Stat.RAM to values(95)))
             }
-            save("alert-$night", 330f, 170f, alert)
+        }
+    }
+
+    @Test fun `the picker applies a design to one widget or to all`() {
+        val first = addWidget()
+        val second = addWidget()
+        val store = StyleStore(app)
+        fun pick(intent: Intent, style: WidgetStyle) {
+            val list = Robolectric.buildActivity(StylePickerActivity::class.java, intent).setup().get()
+                .findViewById<android.view.ViewGroup>(R.id.style_list)
+            list.getChildAt(list.childCount - WidgetStyle.values().size + style.ordinal).performClick()
+        }
+        assertEquals(WidgetStyle.DOT_MATRIX, store.styleOf(first))
+        pick(Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, first), WidgetStyle.RINGS)
+        assertEquals(WidgetStyle.RINGS, store.styleOf(first))
+        assertEquals(WidgetStyle.DOT_MATRIX, store.styleOf(second))
+        pick(Intent(), WidgetStyle.CLUSTER)
+        assertEquals(WidgetStyle.CLUSTER, store.styleOf(first))
+        assertEquals(WidgetStyle.CLUSTER, store.styleOf(second))
+    }
+
+    @Test fun `draws the app screens`() {
+        for (night in listOf("notnight", "night")) {
+            RuntimeEnvironment.setQualifiers("+$night")
+            for (screen in listOf(WidgetLauncherActivity::class.java, StylePickerActivity::class.java)) {
+                val view = Robolectric.buildActivity(screen).setup().get().window.decorView
+                val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(image))
+                savePng("screen-${screen.simpleName}-$night", image)
+            }
         }
     }
 
     private fun values(vararg v: Int?) = History(v.map { it?.toFloat() })
 
-    private fun save(name: String, w: Float, h: Float, history: Map<Stat, History>) {
-        val content = WidgetRenderer(app).render(w, h, history, Int.MAX_VALUE)
+    private fun save(name: String, style: WidgetStyle, w: Float, h: Float, history: Map<Stat, History>) {
+        val content = WidgetRenderer(app).render(style, w, h, history, Int.MAX_VALUE)
         val image = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
         Canvas(image).apply {
-            drawColor(ContextCompat.getColor(app, R.color.widget_background))
+            drawColor(ContextCompat.getColor(app, style.backgroundColor))
             drawBitmap(content, 0f, 0f, null)
         }
         assertTrue(name, content.getPixel(0, 0) == Color.TRANSPARENT)
+        savePng(name, image)
+    }
+
+    private fun savePng(name: String, image: Bitmap) {
         val file = File("build/widget-images/$name.png").apply { parentFile!!.mkdirs() }
         file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

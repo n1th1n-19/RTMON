@@ -32,6 +32,9 @@ class WidgetLauncherActivity : Activity() {
         allowRefreshButton = findViewById(R.id.allow_refresh_button)
 
         findViewById<Button>(R.id.add_widget_button).setOnClickListener { addWidget() }
+        findViewById<Button>(R.id.choose_style_button).setOnClickListener {
+            startActivity(Intent(this, StylePickerActivity::class.java))
+        }
         allowRefreshButton.setOnClickListener { openAlarmSettings() }
     }
 

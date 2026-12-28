@@ -22,4 +22,14 @@
     <string name="status_added">Widget is on your home screen</string>
     <string name="status_not_added">Widget not added yet</string>
     <string name="pin_unsupported">Your launcher can\'t add widgets from apps.\nLong-press the home screen → Widgets → RTMON</string>
+
+    <string name="style_dot_matrix">Dot Matrix</string>
+    <string name="style_cluster">Digital cluster</string>
+    <string name="style_rings">Rings</string>
+    <string name="style_material">Material You</string>
+    <string name="style_classic">Classic</string>
+    <string name="picker_title">Choose a design</string>
+    <string name="picker_hint">Tap a design to use it for this widget. The readings are examples.</string>
+    <string name="picker_hint_all">Tap a design to use it for all your RTMON widgets. The readings are examples.</string>
+    <string name="picker_current">%1$s (in use)</string>
 </resources>

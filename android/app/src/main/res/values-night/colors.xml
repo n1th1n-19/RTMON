@@ -11,4 +11,23 @@
     <color name="stat_ram">#0AAC23</color>
     <color name="stat_battery">#338CED</color>
     <color name="stat_network">#D28E05</color>
+
+    <color name="widget_track">#3A3A3A</color>
+    <color name="widget_dot_off">#3D3D3D</color>
+
+    <color name="cluster_background">#080A18</color>
+    <color name="cluster_face">#0B1026</color>
+    <color name="cluster_disc">#11163A</color>
+    <color name="cluster_hairline">#2C6E8C</color>
+    <color name="cluster_track">#1C2450</color>
+    <color name="cluster_load_from">#2BC48A</color>
+    <color name="cluster_load_to">#4CC4F0</color>
+    <color name="cluster_battery_from">#4FBFA0</color>
+    <color name="cluster_battery_to">#7AC943</color>
+
+    <color name="material_background">#16212B</color>
+    <color name="material_track">#22384B</color>
+    <color name="material_fill">#3B638A</color>
+    <color name="material_ink">#E6F1FB</color>
+    <color name="material_alert">#93000A</color>
 </resources>

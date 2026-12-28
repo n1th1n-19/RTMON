@@ -9,8 +9,9 @@ A real-time system monitoring widget for any Android phone (6.0 and up). Shows l
 ## Features
 
 - Live CPU, RAM, battery, and network speed — real readings only; shows `--` when a value can't be measured
-- Color-coded line graphs of the last 100 seconds (CPU violet, RAM green, battery blue, network amber), with a break where the screen was off
-- LED Dot-Matrix numbers
+- Classic design: color-coded line graphs of the last 100 seconds (CPU violet, RAM green, battery blue, network amber), with a break where the screen was off
+- Five designs, each in light and dark: Dot Matrix, Digital cluster (a car dashboard), Rings, Material You (colors from your wallpaper) and Classic line graphs
+- Resizes from a small 2×1 strip to a full screen, showing what fits
 - Red only ever means "needs attention": high CPU or RAM, or low battery
 - Works with screen readers
 - Automatic light and dark theme support
@@ -42,6 +43,13 @@ APK output: `app/build/outputs/apk/release/app-release.apk`
 **From the app (Android 8+):** open RTMON → **Add widget to home screen** → **Add to home screen**. On Android 12, if the **Allow 5-second refresh** button shows, tap it and turn on *Alarms & reminders*.
 
 **Manually:** long-press your home screen → **Widgets** → drag **RTMON** on. On Android 12, then open the RTMON app once to allow the 5-second refresh.
+
+---
+
+## Choose a design
+
+- **All widgets:** open RTMON → **Choose a design**.
+- **One widget:** long-press it → **Settings** (Android 12+), or pick when you add it.
 
 ---
 
@@ -145,4 +153,4 @@ See [ROADMAP.md](ROADMAP.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT — see [LICENSE](LICENSE). The number font in Digital cluster is a cut-down [Saira](https://github.com/Omnibus-Type/Saira), under the [SIL Open Font License](licenses/Saira-OFL.txt).

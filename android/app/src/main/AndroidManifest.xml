@@ -25,6 +25,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Opened by the launcher to pick a widget's design. -->
+        <activity
+            android:name=".StylePickerActivity"
+            android:exported="true"
+            android:label="@string/picker_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".SystemStatsWidget"
             android:exported="false"

@@ -1,3 +1,11 @@
+# 2026-12-28 — Five widget designs
+
+## Changes
+- New designs: Dot Matrix (the default), Digital cluster, Rings and Material You. The line graphs are now called Classic
+- **Choose a design** in the app sets all widgets; on Android 12+ a long press on a widget changes just that one
+- New widgets start at 4×2 and resize down to 2×1
+- Added a cut-down Saira font (4 KB, SIL Open Font License) for Digital cluster
+
 # 2026-12-28 — Widget fixes, new app ID
 
 **Uninstall the old RTMON before installing this version.** The app ID and signing key are new.

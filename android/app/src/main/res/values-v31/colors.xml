@@ -1,0 +1,7 @@
+<resources>
+    <!-- Material You: colours from the wallpaper -->
+    <color name="material_background">@android:color/system_accent1_50</color>
+    <color name="material_track">@android:color/system_accent1_100</color>
+    <color name="material_fill">@android:color/system_accent1_300</color>
+    <color name="material_ink">@android:color/system_accent1_900</color>
+</resources>
