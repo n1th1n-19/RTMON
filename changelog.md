@@ -1,3 +1,8 @@
+# 2026-12-29 — Open-source LED font
+
+## Changes
+- LED numbers now use Doto (SIL Open Font License). The old LED Dot-Matrix font was only free for personal use, so it is gone from the app and the repo
+
 # 2026-12-29 — Race odometer
 
 ## Changes

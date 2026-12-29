@@ -8,7 +8,7 @@ enum class Stat { CPU, RAM, BATTERY, NETWORK }
 /** CPU time counters from /proc/stat, in jiffies. */
 data class CpuTimes(val total: Long, val idle: Long)
 
-/** A number and its unit, kept apart because the LED font has no "/" glyph. */
+/** A number and its unit, kept apart because units are not set in the LED font. */
 data class Measure(val number: String, val unit: String)
 
 /** Pure calculations: no Android types, so they run in plain unit tests. */

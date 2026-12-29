@@ -13,7 +13,7 @@ import androidx.core.content.res.ResourcesCompat
 /** Colours, fonts and shapes that the designs share. Sizes are in dp. */
 class DrawKit(private val context: Context) {
 
-    val led: Typeface = ResourcesCompat.getFont(context, R.font.led_dot_matrix) ?: Typeface.MONOSPACE
+    val led: Typeface = ResourcesCompat.getFont(context, R.font.doto_round_black) ?: Typeface.MONOSPACE
     val wide: Typeface = ResourcesCompat.getFont(context, R.font.saira_expanded_digits) ?: Typeface.DEFAULT_BOLD
     val condensed: Typeface = ResourcesCompat.getFont(context, R.font.saira_condensed_bold) ?: Typeface.DEFAULT_BOLD
     val medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)

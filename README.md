@@ -153,4 +153,4 @@ See [ROADMAP.md](ROADMAP.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The fonts in Digital cluster and Race odometer are cut-down versions of [Saira](https://github.com/Omnibus-Type/Saira), under the [SIL Open Font License](licenses/Saira-OFL.txt).
+MIT — see [LICENSE](LICENSE). The LED numbers are a cut-down [Doto](https://github.com/oliverlalan/Doto) with a smaller full stop, under the [SIL Open Font License](licenses/Doto-OFL.txt). The fonts in Digital cluster and Race odometer are cut-down versions of [Saira](https://github.com/Omnibus-Type/Saira), under the [SIL Open Font License](licenses/Saira-OFL.txt).
