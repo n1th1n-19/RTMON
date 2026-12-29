@@ -23,7 +23,7 @@ import kotlin.math.sin
  */
 class StylePickerActivity : Activity() {
 
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.themed())
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.dark())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

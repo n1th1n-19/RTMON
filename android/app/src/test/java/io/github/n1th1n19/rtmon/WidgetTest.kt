@@ -295,16 +295,41 @@ class WidgetTest {
         assertEquals(WidgetStyle.CLUSTER, store.styleOf(second))
     }
 
-    @Test fun `draws the app screens`() {
-        for (night in listOf("notnight", "night")) {
-            RuntimeEnvironment.setQualifiers("+$night")
-            for (screen in listOf(StylePickerActivity::class.java, CirclePickerActivity::class.java, PanelPickerActivity::class.java)) {
-                val view = Robolectric.buildActivity(screen).setup().get().window.decorView
-                val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-                view.draw(Canvas(image))
-                savePng("screen-${screen.simpleName}-$night", image)
-            }
+    @Test fun `draws the pickers`() {
+        val manager = shadowOf(AppWidgetManager.getInstance(app))
+        for ((screen, widget) in listOf(
+            StylePickerActivity::class.java to SystemStatsWidget::class.java,
+            CirclePickerActivity::class.java to CircleWidget::class.java,
+            PanelPickerActivity::class.java to StripWidget::class.java,
+        )) {
+            val id = manager.createWidget(widget, R.layout.widget_system_stats)
+            val intent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            val view = Robolectric.buildActivity(screen, intent).setup().get().window.decorView
+            val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(image))
+            savePng("screen-${screen.simpleName}", image)
         }
+    }
+
+    @Test fun `a widget placed from the app gets the design that was tapped`() {
+        val first = addWidget()
+        val placed = addWidget()
+        app.sendBroadcast(
+            Intent(app, SystemStatsWidget::class.java).setAction(SystemStatsWidget.ACTION_PLACED)
+                .putExtra(SystemStatsWidget.EXTRA_STYLE, WidgetStyle.RACE.name).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, placed)
+        )
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(WidgetStyle.RACE, StyleStore(app).styleOf(placed))
+        assertEquals(WidgetStyle.DOT_MATRIX, StyleStore(app).styleOf(first))
+    }
+
+    @Test fun `the wall has every widget once`() {
+        val wall = Offer.wall
+        assertEquals(wall.size, wall.map { it.key }.toSet().size)
+        assertEquals(WidgetStyle.values().toSet(), wall.filterIsInstance<Offer.Main>().map { it.style }.toSet())
+        assertEquals(CircleStyle.values().toSet(), wall.filterIsInstance<Offer.Circle>().map { it.look.style }.toSet())
+        assertEquals(Panel.values().toSet(), wall.filterIsInstance<Offer.Extra>().map { it.panel }.toSet())
+        assertEquals(wall.size, Group.values().drop(1).sumOf { Offer.of(it).size })
     }
 
     private fun values(vararg v: Int?) = History(v.map { it?.toFloat() })

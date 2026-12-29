@@ -14,6 +14,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.SizeF
 import android.widget.RemoteViews
+import androidx.annotation.ChecksSdkIntAtLeast
 
 /** Keeps every RTMON widget up to date with a chain of one-shot alarms. */
 class SystemStatsWidget : AppWidgetProvider() {
@@ -28,11 +29,42 @@ class SystemStatsWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == ACTION_TICK) refresh(context)
+        when (intent.action) {
+            ACTION_TICK -> refresh(context)
+            ACTION_PLACED -> {
+                val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+                val style = WidgetStyle.values().find { it.name == intent.getStringExtra(EXTRA_STYLE) }
+                if (id != AppWidgetManager.INVALID_APPWIDGET_ID && style != null) StyleStore(context).set(id, style)
+                refresh(context)
+            }
+        }
     }
 
     companion object {
         const val ACTION_TICK = "io.github.n1th1n19.rtmon.TICK"
+        const val ACTION_PLACED = "io.github.n1th1n19.rtmon.PLACED"
+        const val EXTRA_STYLE = "style"
+
+        /** Asks the launcher to place [offer]. False when the launcher can't. */
+        fun place(context: Context, offer: Offer): Boolean {
+            if (!canPlace(context)) return false
+            val provider = when (offer) {
+                is Offer.Main -> SystemStatsWidget::class.java
+                is Offer.Circle -> CircleWidget::class.java.also { CircleStore(context).next = offer.look }
+                is Offer.Extra -> offer.panel.shape.provider.also { PanelStore(context).setNext(offer.panel) }
+            }
+            // The launcher tells which widget it placed. It adds the id, so the message must be changeable.
+            val placed = if (offer !is Offer.Main) null else PendingIntent.getBroadcast(
+                context, offer.style.ordinal,
+                Intent(context, SystemStatsWidget::class.java).setAction(ACTION_PLACED).putExtra(EXTRA_STYLE, offer.style.name),
+                PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+            )
+            return AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, provider), null, placed)
+        }
+
+        @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.O)
+        fun canPlace(context: Context) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
 
         /** Redraws all widgets and restarts the alarm chain. Safe to call at any time. */
         fun refresh(context: Context) {

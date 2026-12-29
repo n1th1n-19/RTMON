@@ -25,17 +25,27 @@ class WidgetRenderer(private val context: Context) {
     /** [maxPixels] keeps the update under Android's memory limit for widget images. */
     fun render(
         style: WidgetStyle, widthDp: Float, heightDp: Float, history: Map<Stat, History>, maxPixels: Int
-    ): Bitmap = image(widthDp, heightDp, maxPixels) { canvas ->
+    ): Bitmap = image(widthDp, heightDp, maxPixels) { draw(it, style, widthDp, heightDp, history) }
+
+    fun renderCircle(look: CircleLook, sizeDp: Float, history: Map<Stat, History>, maxPixels: Int): Bitmap =
+        image(sizeDp, sizeDp, maxPixels) { draw(it, look, sizeDp, history) }
+
+    fun renderPanel(panel: Panel, widthDp: Float, heightDp: Float, readings: Readings, maxPixels: Int): Bitmap =
+        image(widthDp, heightDp, maxPixels) { draw(it, panel, widthDp, heightDp, readings) }
+
+    // The same drawings, straight onto a canvas that is already scaled to dp. The app's own pages use these.
+
+    fun draw(canvas: Canvas, style: WidgetStyle, widthDp: Float, heightDp: Float, history: Map<Stat, History>) {
         kit.surface = kit.color(style.backgroundColor)
         val design = if (heightDp < COMPACT_HEIGHT) compact else designs.getOrPut(style) { style.design(kit) }
         design.draw(canvas, widthDp, heightDp, history)
     }
 
-    fun renderCircle(look: CircleLook, sizeDp: Float, history: Map<Stat, History>, maxPixels: Int): Bitmap =
-        image(sizeDp, sizeDp, maxPixels) { circle.draw(it, sizeDp, look, history[look.stat] ?: History()) }
+    fun draw(canvas: Canvas, look: CircleLook, sizeDp: Float, history: Map<Stat, History>) =
+        circle.draw(canvas, sizeDp, look, history[look.stat] ?: History())
 
-    fun renderPanel(panel: Panel, widthDp: Float, heightDp: Float, readings: Readings, maxPixels: Int): Bitmap =
-        image(widthDp, heightDp, maxPixels) { panels.draw(it, widthDp, heightDp, panel, readings) }
+    fun draw(canvas: Canvas, panel: Panel, widthDp: Float, heightDp: Float, readings: Readings) =
+        panels.draw(canvas, widthDp, heightDp, panel, readings)
 
     private fun image(widthDp: Float, heightDp: Float, maxPixels: Int, draw: (Canvas) -> Unit): Bitmap {
         val scale = density * minOf(1f, sqrt(maxPixels / (widthDp * heightDp * density * density)))

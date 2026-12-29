@@ -5,19 +5,15 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
-import android.widget.Toast
 
 /**
  * Chooses a stat and a design for a circle widget.
- *
- * The launcher opens it for one widget. RTMON's own screen opens it without a widget,
- * and then the choice adds a new circle to the home screen.
+ * The launcher opens it for one widget.
  */
 class CirclePickerActivity : Activity() {
 
@@ -26,34 +22,29 @@ class CirclePickerActivity : Activity() {
     private val renderer by lazy { WidgetRenderer(this) }
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.themed())
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.dark())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         // Other apps can open this screen, so only accept a widget that is ours.
-        if (forOneWidget() && widgetId !in AppWidgetManager.getInstance(this).getAppWidgetIds(provider)) {
+        if (widgetId !in AppWidgetManager.getInstance(this).getAppWidgetIds(provider)) {
             finish()
             return
         }
         setResult(RESULT_CANCELED, result())
         setContentView(R.layout.activity_circle_picker)
-        if (!forOneWidget()) findViewById<TextView>(R.id.circle_hint).setText(R.string.circle_hint_add)
 
         val stats = findViewById<RadioGroup>(R.id.circle_stats)
-        stats.check(STAT_BUTTONS.getValue(current().stat))
+        stats.check(STAT_BUTTONS.getValue(store.lookOf(widgetId).stat))
         stats.setOnCheckedChangeListener { _, _ -> showDesigns() }
         showDesigns()
     }
 
-    private fun forOneWidget() = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
-
-    private fun current() = if (forOneWidget()) store.lookOf(widgetId) else store.next
-
     private fun showDesigns() {
         val checked = findViewById<RadioGroup>(R.id.circle_stats).checkedRadioButtonId
         val stat = STAT_BUTTONS.entries.first { it.value == checked }.key
-        val inUse = if (forOneWidget()) current() else null
+        val inUse = store.lookOf(widgetId)
         val list = findViewById<LinearLayout>(R.id.circle_list)
         list.removeAllViews()
         CircleStyle.values().toList().chunked(COLUMNS).forEach { styles ->
@@ -77,20 +68,10 @@ class CirclePickerActivity : Activity() {
 
     private fun choose(look: CircleLook) {
         store.next = look
-        if (forOneWidget()) {
-            store.set(widgetId, look)
-            SystemStatsWidget.refresh(this)
-            setResult(RESULT_OK, result())
-            finish()
-            return
-        }
-        val manager = AppWidgetManager.getInstance(this)
-        val asked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            manager.isRequestPinAppWidgetSupported && manager.requestPinAppWidget(provider, null, null)
-        if (!asked) {
-            // The hint is at the top of a list that may be scrolled away.
-            Toast.makeText(this, R.string.pin_unsupported, Toast.LENGTH_LONG).show()
-        }
+        store.set(widgetId, look)
+        SystemStatsWidget.refresh(this)
+        setResult(RESULT_OK, result())
+        finish()
     }
 
     private fun result() = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)

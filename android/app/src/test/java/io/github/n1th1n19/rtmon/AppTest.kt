@@ -2,17 +2,22 @@ package io.github.n1th1n19.rtmon
 
 import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -35,44 +40,64 @@ class AppTest {
 
     private fun tap(text: String) = app.onNodeWithText(text).performScrollTo().performClick()
 
-    @Test fun `first run leads to the dashboard once`() {
-        app.onNodeWithText("See what your phone is doing").assertExists()
-        app.onNodeWithText("Not now").performClick()
-        app.onNodeWithText("Memory").assertExists()
+    private fun start() = app.onNodeWithText("See the widgets").performClick()
+
+    @Test fun `first run leads to the widgets once`() {
+        start()
+        app.onNodeWithTag("wall").assertExists()
         assertTrue(Settings(app.activity).welcomed)
         app.activityRule.scenario.recreate()
-        app.onNodeWithText("See what your phone is doing").assertDoesNotExist()
+        app.onNodeWithTag("wall").assertExists()
+    }
+
+    @Test fun `every widget opens and back returns`() {
+        start()
+        for (offer in Offer.wall) {
+            val name = app.activity.getString(offer.title)
+            val tile = hasContentDescription("$name, ${offer.cells.first} × ${offer.cells.second}")
+            app.onNodeWithTag("wall").performScrollToNode(tile)
+            app.onNode(tile).performClick()
+            app.onNodeWithText(name).assertExists()
+            app.onNodeWithContentDescription("Back").performClick()
+        }
+        app.onNodeWithText("Circles").performClick()
+        app.onNodeWithText("Dot ring", useUnmergedTree = true).assertDoesNotExist()
+        app.onNodeWithContentDescription("Dot ring, 2 × 2").performClick()
+        app.onNodeWithText("Battery").performClick()
+        app.onNodeWithText("Battery").assertIsSelected()
     }
 
     @Test fun `each reading opens its details and back returns`() {
-        app.onNodeWithText("Not now").performClick()
+        start()
+        app.onNodeWithText("Readings").performClick()
         for ((name, detail) in listOf("Memory" to "Now", "Battery" to "Now", "Network" to "Download")) {
             tap(name)
             app.onNodeWithText(detail).assertExists()
             app.onNodeWithContentDescription("Back").performClick()
-            app.onNodeWithText("Add a widget").assertExists()
         }
     }
 
     @Test fun `settings are saved and change the alarm`() {
         shadowOf(AppWidgetManager.getInstance(app.activity)).createWidget(SystemStatsWidget::class.java, R.layout.widget_system_stats)
-        app.onNodeWithText("Not now").performClick()
-        app.onNodeWithContentDescription("Settings").performClick()
+        start()
+        app.onNodeWithText("Settings").performClick()
         tap("60 s")
         app.onNodeWithText("60 s").assertIsSelected()
         assertEquals(60, Settings(app.activity).refreshSeconds)
         val alarms = shadowOf(app.activity.getSystemService(AlarmManager::class.java)).scheduledAlarms
         assertEquals(1, alarms.size)
         assertTrue(alarms[0].triggerAtTime - android.os.SystemClock.elapsedRealtime() in 55_000..60_000)
-
-        tap("Dark")
-        app.waitForIdle()
-        val night = app.activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        assertEquals(Configuration.UI_MODE_NIGHT_YES, night)
-        // The screen stays open while the colors change.
-        app.onNodeWithText("Dark").assertIsSelected()
         tap("If updates stop")
         app.onNodeWithText("Choose Unrestricted.").assertExists()
+    }
+
+    @Test fun `the app stays dark on a light phone when other settings change`() {
+        RuntimeEnvironment.setQualifiers("+w320dp-h600dp")
+        app.activityRule.scenario.recreate()
+        var ink = 0
+        app.runOnUiThread { app.activity.setContent { RtmonTheme { ink = LocalContext.current.getColor(R.color.widget_ink) } } }
+        app.waitForIdle()
+        assertEquals(android.graphics.Color.WHITE, ink)
     }
 
     @Test fun `the status names every problem`() {
@@ -87,10 +112,7 @@ class AppTest {
         assertEquals(R.string.help_step_samsung, makerStep("Samsung"))
     }
 
-    @Test fun `draws every screen in light`() = drawScreens("light")
-
-    @Config(qualifiers = "+night")
-    @Test fun `draws every screen in dark`() = drawScreens("dark")
+    @Test fun `draws every screen`() = drawScreens("dark")
 
     @Test fun `draws every screen with large text on a small phone`() {
         RuntimeEnvironment.setFontScale(1.5f)
@@ -106,15 +128,23 @@ class AppTest {
             cores = usual.cores.mapIndexed { i, core -> if (i == 7) core.copy(current = null) else core },
         )
         val nothing = Readings(emptyMap(), History(), History(), emptyMap(), null, null, emptyList(), 0L, null, 0L)
-        draw("$name-0-welcome") { WelcomeScreen({}, {}) }
-        draw("$name-1-dashboard") { DashboardScreen(usual, false, {}, {}, {}, {}) }
-        draw("$name-2-problems") { DashboardScreen(high, true, {}, {}, {}, {}) }
-        draw("$name-3-nothing") { DashboardScreen(nothing, false, {}, {}, {}, {}) }
+        draw("$name-0-welcome") { WelcomeScreen {} }
+        for (group in Group.values()) draw("$name-1-widgets-${group.name}") { Wall(usual, group, 0) }
+        for (first in listOf(9, 20, 32)) draw("$name-1-widgets-from-$first") { Wall(usual, Group.ALL, first) }
+        draw("$name-1-widgets-nothing") { Wall(nothing, Group.ALL, 0) }
+        for (id in listOf("main,CLUSTER", "circle,DOT_RING", "extra,HEATMAP_CPU", "extra,CORES")) draw("$name-2-widget-$id") {
+            WidgetScreen(Offer.find(id)!!, { usual }, id != "extra,CORES", true, {}, {}, {})
+        }
+        draw("$name-3-readings") { ReadingsScreen(usual, false, {}, {}, {}) }
+        draw("$name-3-readings-problems") { ReadingsScreen(high, true, {}, {}, {}) }
         for (stat in Stat.values()) draw("$name-4-${stat.name}") { DetailScreen(stat, if (stat == Stat.CPU) high else usual) {} }
-        draw("$name-5-add") { AddScreen({}, {}, {}, {}) }
-        draw("$name-6-settings") { SettingsScreen(AppTheme.SYSTEM, 5, WidgetStyle.DOT_MATRIX, {}, {}, {}, {}, {}) }
+        draw("$name-6-settings") { SettingsScreen(5, WidgetStyle.DOT_MATRIX, "2.1.0", {}, {}, {}, {}) }
         draw("$name-7-help") { HelpScreen("samsung", {}, {}) }
     }
+
+    @Composable
+    private fun Wall(readings: Readings, group: Group, first: Int) =
+        key(group, first) { WidgetsScreen({ readings }, group, rememberLazyStaggeredGridState(first), {}, {}, {}) }
 
     private fun draw(name: String, screen: @Composable () -> Unit) {
         app.runOnUiThread { app.activity.setContent { RtmonTheme(screen) } }
