@@ -24,7 +24,7 @@ A real-time system monitoring widget for any Android phone (6.0 and up). Shows l
 
 **Pre-built APK** — grab `app-release.apk` from the [latest release](https://github.com/n1th1n-19/RTMON/releases/latest) and sideload it.
 
-> **Upgrading from v1.0.x?** Uninstall the old RTMON first, then install this one and add the widget again. The app has a new ID (`io.github.n1th1n19.rtmon`) and a new signing key, so Android treats it as a different app and would otherwise keep both. This is a one-time step.
+> **Upgrading from v1.1.0 or older?** Uninstall the old RTMON first, then install this one and add the widget again. The app has a new ID (`io.github.n1th1n19.rtmon`), so Android treats it as a different app and would otherwise keep both. This is a one-time step.
 
 **Build from source** — requires Android Studio and JDK 17:
 
