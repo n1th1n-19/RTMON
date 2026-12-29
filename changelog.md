@@ -1,3 +1,9 @@
+# 2026-12-29 — Race odometer
+
+## Changes
+- New design: Race odometer, with rev counters, a redline, number wheels and shift lights
+- Added a second cut-down Saira font (11 KB, SIL Open Font License) for it
+
 # 2026-12-28 — Five widget designs
 
 ## Changes

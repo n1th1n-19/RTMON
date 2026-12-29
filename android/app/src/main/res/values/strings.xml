@@ -25,6 +25,7 @@
 
     <string name="style_dot_matrix">Dot Matrix</string>
     <string name="style_cluster">Digital cluster</string>
+    <string name="style_race">Race odometer</string>
     <string name="style_rings">Rings</string>
     <string name="style_material">Material You</string>
     <string name="style_classic">Classic</string>

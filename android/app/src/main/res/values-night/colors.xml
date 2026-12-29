@@ -30,4 +30,11 @@
     <color name="material_fill">#3B638A</color>
     <color name="material_ink">#E6F1FB</color>
     <color name="material_alert">#93000A</color>
+
+    <!-- Race odometer -->
+    <color name="race_background">#1B1D1F</color>
+    <color name="race_face">#0B0C0D</color>
+    <color name="race_rim">#5C6166</color>
+    <color name="race_wheel">#000000</color>
+    <color name="race_needle">#FF7A1A</color>
 </resources>

@@ -27,6 +27,13 @@
     <color name="cluster_battery_from">#007F6E</color>
     <color name="cluster_battery_to">#3C8500</color>
 
+    <!-- Race odometer -->
+    <color name="race_background">#DADDE0</color>
+    <color name="race_face">#FFFFFF</color>
+    <color name="race_rim">#8A9096</color>
+    <color name="race_wheel">#17191B</color>
+    <color name="race_needle">#E85A00</color>
+
     <!-- Material You below Android 12; values-v31 takes these from the wallpaper -->
     <color name="material_background">#DCE9F5</color>
     <color name="material_track">#C0DAF0</color>
