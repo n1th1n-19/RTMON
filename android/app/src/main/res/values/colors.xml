@@ -12,4 +12,25 @@
     <color name="stat_ram">#008A17</color>
     <color name="stat_battery">#257DE0</color>
     <color name="stat_network">#C26A00</color>
+
+    <color name="widget_track">#C9C9C9</color>
+    <color name="widget_dot_off">#C4C4C4</color>
+
+    <!-- Digital cluster -->
+    <color name="cluster_background">#E4E9F0</color>
+    <color name="cluster_face">#F4F7FB</color>
+    <color name="cluster_disc">#FFFFFF</color>
+    <color name="cluster_hairline">#8FA3BA</color>
+    <color name="cluster_track">#CBD5E1</color>
+    <color name="cluster_load_from">#00876A</color>
+    <color name="cluster_load_to">#0A74B8</color>
+    <color name="cluster_battery_from">#007F6E</color>
+    <color name="cluster_battery_to">#3C8500</color>
+
+    <!-- Material You below Android 12; values-v31 takes these from the wallpaper -->
+    <color name="material_background">#DCE9F5</color>
+    <color name="material_track">#C0DAF0</color>
+    <color name="material_fill">#8FBFE6</color>
+    <color name="material_ink">#0B2239</color>
+    <color name="material_alert">#FFB4AB</color>
 </resources>

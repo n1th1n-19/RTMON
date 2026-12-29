@@ -128,7 +128,7 @@ All colors are in `android/app/src/main/res/values/colors.xml` (light) and `valu
 
 ### Layout
 
-`WidgetRenderer.kt` draws the widget. Run the tests, then look at the pictures in `android/app/build/widget-images/`.
+Each design is one file ending in `Design.kt`, listed in `WidgetStyle.kt`. Run the tests, then look at the pictures in `android/app/build/widget-images/`.
 
 ---
 
@@ -239,7 +239,9 @@ adb uninstall io.github.n1th1n19.rtmon
 | `android/app/src/main/java/io/github/n1th1n19/rtmon/SystemStatsWidget.kt` | Widget updates and alarms |
 | `…/rtmon/StatsSampler.kt` | Reads the stats and stores recent history |
 | `…/rtmon/Stats.kt`, `History.kt` | Calculations, covered by unit tests |
-| `…/rtmon/WidgetRenderer.kt` | Draws the widget |
+| `…/rtmon/WidgetRenderer.kt` | Turns a design into an image at the widget's size |
+| `…/rtmon/*Design.kt`, `DrawKit.kt` | The designs, and the shapes they share |
+| `…/rtmon/StylePickerActivity.kt` | Screen for choosing a design |
 | `android/app/src/main/res/layout/widget_system_stats.xml` | Widget background and image |
 | `android/app/src/main/res/values/colors.xml` | Light theme colors |
 | `android/app/src/main/res/values-night/colors.xml` | Dark theme colors |

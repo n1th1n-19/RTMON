@@ -23,6 +23,8 @@ class SystemStatsWidget : AppWidgetProvider() {
         context: Context, manager: AppWidgetManager, id: Int, options: Bundle
     ) = refresh(context)
 
+    override fun onDeleted(context: Context, ids: IntArray) = StyleStore(context).forget(ids)
+
     override fun onDisabled(context: Context) =
         context.getSystemService(AlarmManager::class.java).cancel(tick(context))
 
@@ -50,9 +52,11 @@ class SystemStatsWidget : AppWidgetProvider() {
 
             val history = StatsSampler(context).sample()
             val renderer = WidgetRenderer(context)
-            // Widgets of the same size share one set of images.
-            ids.groupBy { sizes(manager.getAppWidgetOptions(it)) }.forEach { (sizes, group) ->
-                manager.updateAppWidget(group.toIntArray(), views(context, renderer, history, sizes))
+            val styles = StyleStore(context)
+            // Widgets that look the same share one set of images.
+            ids.groupBy { styles.styleOf(it) to sizes(manager.getAppWidgetOptions(it)) }.forEach { (look, group) ->
+                val (style, sizes) = look
+                manager.updateAppWidget(group.toIntArray(), views(context, renderer, history, style, sizes))
             }
         }
 
@@ -93,7 +97,8 @@ class SystemStatsWidget : AppWidgetProvider() {
         }
 
         private fun views(
-            context: Context, renderer: WidgetRenderer, history: Map<Stat, History>, sizes: List<Pair<Float, Float>>
+            context: Context, renderer: WidgetRenderer, history: Map<Stat, History>, style: WidgetStyle,
+            sizes: List<Pair<Float, Float>>
         ): RemoteViews {
             // Android rejects updates whose images exceed 1.5 screens in total, so stay at one.
             val screen = context.resources.displayMetrics
@@ -105,7 +110,8 @@ class SystemStatsWidget : AppWidgetProvider() {
             )
             val views = sizes.map { (width, height) ->
                 RemoteViews(context.packageName, R.layout.widget_system_stats).apply {
-                    setImageViewBitmap(R.id.widget_content, renderer.render(width, height, history, maxPixels))
+                    setImageViewBitmap(R.id.widget_content, renderer.render(style, width, height, history, maxPixels))
+                    setInt(android.R.id.background, "setBackgroundResource", style.background)
                     setContentDescription(R.id.widget_content, description)
                     setOnClickPendingIntent(android.R.id.background, open)
                 }
