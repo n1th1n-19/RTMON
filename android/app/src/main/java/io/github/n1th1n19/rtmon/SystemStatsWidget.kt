@@ -1,0 +1,150 @@
+package io.github.n1th1n19.rtmon
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.SizeF
+import android.widget.RemoteViews
+
+/** Keeps every RTMON widget up to date with a chain of one-shot alarms. */
+class SystemStatsWidget : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = refresh(context)
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context, manager: AppWidgetManager, id: Int, options: Bundle
+    ) = refresh(context)
+
+    override fun onDisabled(context: Context) =
+        context.getSystemService(AlarmManager::class.java).cancel(tick(context))
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_TICK) refresh(context)
+    }
+
+    companion object {
+        /** Android delays alarms set closer than 5 seconds ahead, so this is the fastest rate. */
+        const val REFRESH_MS = 5_000L
+
+        const val ACTION_TICK = "io.github.n1th1n19.rtmon.TICK"
+
+        /** Redraws all widgets and restarts the alarm chain. Safe to call at any time. */
+        fun refresh(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, SystemStatsWidget::class.java))
+            if (ids.isEmpty()) return
+
+            // Arm first, so a failed draw can't end the chain. It also runs while the
+            // screen is off, but these alarms never wake the phone.
+            scheduleNext(context)
+            if (!context.getSystemService(PowerManager::class.java).isInteractive) return
+
+            val history = StatsSampler(context).sample()
+            val renderer = WidgetRenderer(context)
+            // Widgets of the same size share one set of images.
+            ids.groupBy { sizes(manager.getAppWidgetOptions(it)) }.forEach { (sizes, group) ->
+                manager.updateAppWidget(group.toIntArray(), views(context, renderer, history, sizes))
+            }
+        }
+
+        private fun scheduleNext(context: Context) {
+            val alarms = context.getSystemService(AlarmManager::class.java)
+            val at = SystemClock.elapsedRealtime() + REFRESH_MS
+            if (canUseExactAlarms(context)) {
+                alarms.setExact(AlarmManager.ELAPSED_REALTIME, at, tick(context))
+            } else {
+                alarms.set(AlarmManager.ELAPSED_REALTIME, at, tick(context))
+            }
+        }
+
+        /** Only Android 12 can say no: older versions don't ask and newer ones grant it on install. */
+        fun canUseExactAlarms(context: Context): Boolean =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+        private fun tick(context: Context): PendingIntent = PendingIntent.getBroadcast(
+            context, 0,
+            Intent(context, SystemStatsWidget::class.java).setAction(ACTION_TICK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        /** The sizes in dp the launcher may show this widget at, portrait first. */
+        private fun sizes(options: Bundle): List<Pair<Float, Float>> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                @Suppress("DEPRECATION") // The typed version crashes on some Android 13 builds.
+                val exact = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+                    .orEmpty().filter { it.width > 0f && it.height > 0f }.distinct().take(MAX_SIZES)
+                if (exact.isNotEmpty()) return exact.map { it.width to it.height }
+            }
+            fun dp(key: String) = options.getInt(key).takeIf { it > 0 }?.toFloat() ?: DEFAULT_DP
+            return listOf(
+                dp(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) to dp(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+                dp(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) to dp(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+            ).distinct()
+        }
+
+        private fun views(
+            context: Context, renderer: WidgetRenderer, history: Map<Stat, History>, sizes: List<Pair<Float, Float>>
+        ): RemoteViews {
+            // Android rejects updates whose images exceed 1.5 screens in total, so stay at one.
+            val screen = context.resources.displayMetrics
+            val maxPixels = screen.widthPixels * screen.heightPixels / sizes.size
+            val description = describe(context, history)
+            val open = PendingIntent.getActivity(
+                context, 0, Intent(context, WidgetLauncherActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val views = sizes.map { (width, height) ->
+                RemoteViews(context.packageName, R.layout.widget_system_stats).apply {
+                    setImageViewBitmap(R.id.widget_content, renderer.render(width, height, history, maxPixels))
+                    setContentDescription(R.id.widget_content, description)
+                    setOnClickPendingIntent(android.R.id.background, open)
+                }
+            }
+            return when {
+                views.size == 1 -> views[0]
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                    RemoteViews(sizes.zip(views).associate { (size, view) -> SizeF(size.first, size.second) to view })
+                else -> RemoteViews(views[1], views[0]) // landscape, portrait
+            }
+        }
+
+        /** What a screen reader says, such as "CPU 48 percent, RAM 62 percent, …". */
+        fun describe(context: Context, history: Map<Stat, History>): String =
+            Stat.values().joinToString(", ") { stat ->
+                val value = history[stat]?.latest
+                val measure = Stats.measure(stat, value)
+                val spoken = when {
+                    value == null -> context.getString(R.string.spoken_unknown)
+                    stat == Stat.NETWORK -> context.getString(
+                        when (measure.unit) {
+                            "B/s" -> R.string.spoken_bytes
+                            "KB/s" -> R.string.spoken_kilobytes
+                            else -> R.string.spoken_megabytes
+                        }, measure.number
+                    )
+                    else -> context.getString(R.string.spoken_percent, measure.number.removeSuffix("%"))
+                }
+                val name = when (stat) {
+                    Stat.CPU -> R.string.label_cpu
+                    Stat.RAM -> R.string.label_ram
+                    Stat.BATTERY -> R.string.spoken_battery
+                    Stat.NETWORK -> R.string.spoken_network
+                }
+                val warning = if (Stats.needsAttention(stat, value)) " " + context.getString(R.string.spoken_warning) else ""
+                "${context.getString(name)} $spoken$warning"
+            }
+
+        private const val DEFAULT_DP = 220f
+        private const val MAX_SIZES = 4
+    }
+}

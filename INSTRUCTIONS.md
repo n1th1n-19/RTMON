@@ -5,7 +5,7 @@
 ## Prerequisites
 
 - **Android Studio** with Android SDK — [Download](https://developer.android.com/studio)
-- **JDK 11+** (bundled with Android Studio, or install separately)
+- **JDK 17** (bundled with Android Studio, or install separately)
 - **Git** (to clone the repo)
 - **ADB** (included with Android SDK Platform Tools)
 
@@ -61,7 +61,7 @@ echo "sdk.dir=/Users/YourUsername/Library/Android/sdk" > android/local.propertie
 ### Verify setup
 
 ```bash
-java --version   # Should be 11+
+java --version   # Should be 17
 adb version
 adb devices
 ```
@@ -116,97 +116,53 @@ cd android
 
 ### Update interval
 
-Edit `REFRESH_MS` in `SystemStatsWidget.kt`:
-
-```kotlin
-private const val REFRESH_MS = 3000L  // milliseconds — 1000 = 1s, 3000 = 3s (default), 5000 = 5s
-```
-
-Battery impact: ~4-5%/hr at 1s, ~1.5-2%/hr at 3s, ~1%/hr at 5s
+`REFRESH_MS` in `SystemStatsWidget.kt`. Android delays app alarms set closer than 5 seconds ahead, so a lower value has no effect.
 
 ### Graph history length
 
-```kotlin
-private const val MAX_DATA_POINTS = 20  // 20 × 3s = 60 seconds
-```
+`SIZE` in `History.kt`. 20 readings × 5s = 100 seconds.
 
-### Theme colors
+### Colors
 
-**Light** — `android/app/src/main/res/values/colors.xml`:
+All colors are in `android/app/src/main/res/values/colors.xml` (light) and `values-night/colors.xml` (dark). They were checked together for contrast and color blindness, so re-check them if you change one. Keep red for warnings only.
 
-```xml
-<color name="widget_background">#E8E8E8</color>
-<color name="widget_label_text">#000000</color>
-<color name="widget_graph_background">#FFFFFF</color>
-<color name="widget_grid">#D0D0D0</color>
-```
+### Layout
 
-**Dark** — `android/app/src/main/res/values-night/colors.xml`:
+`WidgetRenderer.kt` draws the widget. Run the tests, then look at the pictures in `android/app/build/widget-images/`.
 
-```xml
-<color name="widget_background">#1A1A1A</color>
-<color name="widget_label_text">#FFFFFF</color>
-<color name="widget_graph_background">#0D0D0D</color>
-<color name="widget_grid">#050505</color>
-```
+---
 
-### Graph colors
+## Testing
 
-Edit Paint objects in `SystemStatsWidget.kt`:
-
-```kotlin
-color = Color.parseColor("#FF0000")  // CPU (red)
-color = Color.parseColor("#00FF00")  // RAM (green)
-color = Color.parseColor("#0099FF")  // Battery (blue)
-color = Color.parseColor("#FFCC00")  // Network (yellow)
+```bash
+cd android
+./gradlew testReleaseUnitTest lintRelease
 ```
 
 ---
 
 ## Building for Release (Signed)
 
-### Generate a keystore
+The build reads the signing key from environment variables, so no password is ever stored in the repo. Without them, a release build is signed with the shared debug key.
+
+### Create a key
+
+Keep it outside the repo, with a backup: if it is lost, everyone has to uninstall and reinstall.
 
 ```bash
-keytool -genkeypair -v -storetype PKCS12 \
-  -keystore rtmon-release.keystore \
-  -alias rtmon-key \
-  -keyalg RSA -keysize 2048 -validity 10000
+mkdir -p ~/keys
+keytool -genkeypair -v -storetype PKCS12 -keystore ~/keys/rtmon.keystore \
+  -alias rtmon -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-### Configure signing in `android/app/build.gradle`
-
-```groovy
-signingConfigs {
-    release {
-        storeFile file('rtmon-release.keystore')
-        storePassword 'YOUR_STORE_PASSWORD'
-        keyAlias 'rtmon-key'
-        keyPassword 'YOUR_KEY_PASSWORD'
-    }
-}
-buildTypes {
-    release {
-        signingConfig signingConfigs.release
-    }
-}
-```
-
-### Build signed release
+### Build
 
 ```bash
 cd android
+export SIGNING_KEYSTORE_PATH=~/keys/rtmon.keystore SIGNING_KEY_ALIAS=rtmon
+read -rs SIGNING_STORE_PASSWORD && export SIGNING_STORE_PASSWORD
 ./gradlew assembleRelease
 ```
-
-### Build AAB for Play Store
-
-```bash
-cd android
-./gradlew bundleRelease
-```
-
-Output: `android/app/build/outputs/bundle/release/app-release.aab`
 
 ---
 
@@ -235,13 +191,12 @@ chmod +x android/gradlew
 
 ### Stats not updating
 
-Disable battery optimization: Settings → Apps → RTMON → Battery → Unrestricted
+Tap the widget or open RTMON, which restarts updates. If it keeps happening, disable battery optimization: Settings → Apps → RTMON → Battery → Unrestricted
 
-View logs:
+View crashes:
 
 ```bash
-adb logcat | grep SystemStatsWidget
-adb logcat *:E | grep SystemStatsWidget
+adb logcat *:E | grep rtmon
 ```
 
 ### Widget not appearing
@@ -252,21 +207,18 @@ adb logcat *:E | grep SystemStatsWidget
 
 ### Theme not switching
 
-Requires Android 10+. After changing system theme, remove and re-add the widget.
+Requires Android 10+. The graphs follow at the next refresh, within about 5 seconds.
 
 ---
 
 ## Debugging
 
 ```bash
-# Widget logs
-adb logcat -v time | grep "SystemStatsWidget\|RTMON"
-
 # Memory usage
-adb shell dumpsys meminfo com.nothing.systemwidget
+adb shell dumpsys meminfo io.github.n1th1n19.rtmon
 
 # CPU usage
-adb shell top -m 10 | grep systemwidget
+adb shell top -m 10 | grep rtmon
 
 # Widget host info
 adb shell dumpsys appwidget
@@ -275,7 +227,7 @@ adb shell dumpsys appwidget
 adb shell dumpsys battery
 
 # Uninstall
-adb uninstall com.nothing.systemwidget
+adb uninstall io.github.n1th1n19.rtmon
 ```
 
 ---
@@ -284,8 +236,11 @@ adb uninstall com.nothing.systemwidget
 
 | File | Purpose |
 | --- | --- |
-| `android/app/src/main/java/com/nothing/systemwidget/SystemStatsWidget.kt` | All widget logic |
-| `android/app/src/main/res/layout/widget_system_stats.xml` | Widget UI layout |
+| `android/app/src/main/java/io/github/n1th1n19/rtmon/SystemStatsWidget.kt` | Widget updates and alarms |
+| `…/rtmon/StatsSampler.kt` | Reads the stats and stores recent history |
+| `…/rtmon/Stats.kt`, `History.kt` | Calculations, covered by unit tests |
+| `…/rtmon/WidgetRenderer.kt` | Draws the widget |
+| `android/app/src/main/res/layout/widget_system_stats.xml` | Widget background and image |
 | `android/app/src/main/res/values/colors.xml` | Light theme colors |
 | `android/app/src/main/res/values-night/colors.xml` | Dark theme colors |
 | `android/app/src/main/res/drawable/widget_background.xml` | Rounded background shape |
@@ -295,7 +250,6 @@ adb uninstall com.nothing.systemwidget
 
 ## Version Info
 
-- **Version:** v2.2.0
 - **Min Android:** 6.0 (API 23)
 - **Target Android:** 14 (API 34)
-- **Package:** `com.nothing.systemwidget`
+- **Package:** `io.github.n1th1n19.rtmon`

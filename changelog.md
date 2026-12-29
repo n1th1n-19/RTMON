@@ -1,3 +1,20 @@
+# 2026-12-28 — Widget fixes, new app ID
+
+**Uninstall the old RTMON before installing this version.** The app ID is new, so Android would otherwise keep both.
+
+## Changes
+- App ID and package are now `io.github.n1th1n19.rtmon`
+- Refresh is 5 seconds, the fastest Android allows for app alarms; the graph covers 100 seconds
+- Android 13+ no longer asks for *Alarms & reminders* (`USE_EXACT_ALARM`)
+- Opening the app or tapping the widget restarts updates, for example after a force stop
+- Numbers use the LED font on every launcher, because the widget draws them itself
+- New light and dark colors with enough contrast; red only marks high CPU or RAM and low battery
+- Graphs show a break where the screen was off, and the newest reading is at the right edge
+- The widget is drawn at its real size, with a layout for wide, short sizes
+- Screen readers say the readings, such as "CPU 48 percent"
+- `SystemStatsWidget.kt` split into sampling, calculations, history and drawing, with unit tests that run in CI
+- Removed leftover Expo and React Native settings, the network state permission, `core-ktx` and a duplicate font
+
 # 2026-10-21 00:20 — Widget shows real data
 
 ## Changes
