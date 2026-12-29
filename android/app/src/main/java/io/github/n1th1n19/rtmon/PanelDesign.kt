@@ -33,7 +33,7 @@ class PanelDesign(private val context: Context, private val kit: DrawKit) {
             PanelShape.SMALL -> 150f to 68f
             PanelShape.STRIP -> 290f to 68f
             PanelShape.SQUARE -> 145f to 145f
-            PanelShape.CLOCK -> 290f to 145f
+            else -> 290f to 145f
         }
         val scale = minOf(width / minWidth, height / minHeight).coerceAtMost(MAX_SCALE).let { if (it < 1f) it else maxOf(1f, it * .8f) }
         canvas.scale(scale, scale)
@@ -53,6 +53,7 @@ class PanelDesign(private val context: Context, private val kit: DrawKit) {
             Panel.TRIPLE_RINGS -> drawTripleRings(canvas, w, h, readings)
             Panel.CORES -> drawCores(canvas, w, h, readings.cores)
             Panel.CLOCK -> drawClock(canvas, w, h, readings)
+            else -> Unit // PlayerDesign draws the now-playing widgets.
         }
     }
 
@@ -399,8 +400,16 @@ fun describePanel(context: Context, panel: Panel, readings: Readings): String {
         Panel.CIRCLE_ROW -> stats(*Stat.values())
         Panel.CLOCK -> DateFormat.getTimeFormat(context).format(Date(readings.timeMs)) + ", " +
             DateFormat.getLongDateFormat(context).format(Date(readings.timeMs)) + ", " + stats(*Stat.values())
-        else -> stats(panel.stat!!)
+        else -> if (panel.shape.isPlayer) describeSong(context, readings.song) else stats(panel.stat!!)
     }
+}
+
+private fun describeSong(context: Context, song: Song): String = when {
+    !song.allowed -> context.getString(R.string.player_title) + ". " + context.getString(R.string.player_allow)
+    song.title == null -> context.getString(R.string.player_nothing)
+    else -> listOfNotNull(
+        song.title, song.artist, context.getString(if (song.playing) R.string.player_playing else R.string.player_paused)
+    ).joinToString(", ")
 }
 
 private fun android.content.res.Configuration.locales(): Locale =

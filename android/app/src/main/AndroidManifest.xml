@@ -127,6 +127,69 @@
                 android:resource="@xml/widget_clock"/>
         </receiver>
 
+        <receiver
+            android:name=".PlayerSmallWidget"
+            android:exported="false"
+            android:label="@string/player_small_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_player_small"/>
+        </receiver>
+
+        <receiver
+            android:name=".PlayerStripWidget"
+            android:exported="false"
+            android:label="@string/player_strip_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_player_strip"/>
+        </receiver>
+
+        <receiver
+            android:name=".PlayerSquareWidget"
+            android:exported="false"
+            android:label="@string/player_square_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_player_square"/>
+        </receiver>
+
+        <receiver
+            android:name=".PlayerLargeWidget"
+            android:exported="false"
+            android:label="@string/player_large_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_player_large"/>
+        </receiver>
+
+        <!-- Tells the now-playing widgets what plays. Android gives that only to apps with notification
+             access, which the user turns on. RTMON doesn't want the notifications, so all kinds are off. -->
+        <service
+            android:name=".PlayerListener"
+            android:exported="false"
+            android:label="@string/player_access_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="conversations|alerting|silent|ongoing"/>
+        </service>
+
     </application>
 
 </manifest>

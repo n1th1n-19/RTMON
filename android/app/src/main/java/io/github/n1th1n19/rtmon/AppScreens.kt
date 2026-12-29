@@ -278,7 +278,7 @@ private fun OfferTile(offer: Offer, painter: OfferPainter, readings: () -> Readi
 @Composable
 fun WidgetScreen(
     offer: Offer, readings: () -> Readings, canPlace: Boolean, phoneIsLight: Boolean,
-    onStat: (Stat) -> Unit, onAdd: () -> Unit, onBack: () -> Unit
+    onStat: (Stat) -> Unit, onAdd: () -> Unit, onBack: () -> Unit, onAccess: () -> Unit, onAppInfo: () -> Unit
 ) = SubPage(
     stringResource(offer.title), onBack,
     footer = { if (canPlace) BigButton(R.string.add_to_home, onAdd) else Text(stringResource(R.string.add_by_hand), style = type.bodyLarge) }
@@ -293,8 +293,18 @@ fun WidgetScreen(
     if (offer is Offer.Circle) Box(Modifier.padding(bottom = 16.dp)) {
         Choices(offer.look.stat, Stat.values().map { it to stringResource(shortName(it)) }, onStat)
     }
+    val song = readings().song
+    if (offer.isPlayer && !song.allowed) {
+        val allow = @Composable { LinkRow(stringResource(R.string.access_title), stringResource(R.string.access_why), onAccess) }
+        // Android 13 and up block this switch for apps that don't come from a store.
+        val unblock = @Composable { LinkRow(stringResource(R.string.access_blocked), stringResource(R.string.access_blocked_how), onAppInfo) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) CardOf(allow, unblock) else CardOf(allow)
+    }
+    val example = offer.isPlayer && song.title == null
     val notes = listOfNotNull(
-        stringResource(R.string.widget_live, cellsOf(offer)),
+        stringResource(if (example) R.string.widget_example else R.string.widget_live, cellsOf(offer)),
+        stringResource(R.string.player_note).takeIf { offer.isPlayer },
+        stringResource(R.string.player_lock_note).takeIf { offer.isPlayer },
         stringResource(R.string.widget_cpu_note).takeIf { offer.showsCpu && !readings().trueCpu },
         stringResource(R.string.widget_light_note).takeIf { phoneIsLight },
         stringResource(R.string.widget_change_note).takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !(offer is Offer.Extra && offer.panel == Panel.CLOCK) },

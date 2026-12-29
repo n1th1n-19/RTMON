@@ -130,10 +130,10 @@ class AppTest {
         val nothing = Readings(emptyMap(), History(), History(), emptyMap(), null, null, emptyList(), 0L, null, 0L)
         draw("$name-0-welcome") { WelcomeScreen {} }
         for (group in Group.values()) draw("$name-1-widgets-${group.name}") { Wall(usual, group, 0) }
-        for (first in listOf(9, 20, 32)) draw("$name-1-widgets-from-$first") { Wall(usual, Group.ALL, first) }
+        for (first in listOf(5, 13, 23, 33, 43)) draw("$name-1-widgets-from-$first") { Wall(usual, Group.ALL, first) }
         draw("$name-1-widgets-nothing") { Wall(nothing, Group.ALL, 0) }
-        for (id in listOf("main,CLUSTER", "circle,DOT_RING", "extra,HEATMAP_CPU", "extra,CORES")) draw("$name-2-widget-$id") {
-            WidgetScreen(Offer.find(id)!!, { usual }, id != "extra,CORES", true, {}, {}, {})
+        for (id in listOf("main,CLUSTER", "circle,DOT_RING", "extra,HEATMAP_CPU", "extra,CORES", "extra,PLAYER_CARD")) draw("$name-2-widget-$id") {
+            WidgetScreen(Offer.find(id)!!, { usual.copy(song = Song(allowed = false)) }, id != "extra,CORES", true, {}, {}, {}, {}, {})
         }
         draw("$name-3-readings") { ReadingsScreen(usual, false, {}, {}, {}) }
         draw("$name-3-readings-problems") { ReadingsScreen(high, true, {}, {}, {}) }

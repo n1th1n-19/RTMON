@@ -5,6 +5,9 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
@@ -112,5 +115,23 @@ object SampleData {
             dataBytes = 4_218_000_000,
             timeMs = System.currentTimeMillis(),
             memory = Memory(5_260_000_000, 8_480_000_000),
+            song = song,
         )
+
+    val song by lazy { Song("Example song", "Example artist", cover(), playing = true, positionMs = 84_000L, durationMs = 214_000L) }
+
+    /** A made-up cover: a low sun over water. */
+    private fun cover(): Bitmap {
+        val image = Bitmap.createBitmap(300, 300, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(image)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.drawColor(0xFFF2B84B.toInt())
+        paint.color = 0xFFE4572E.toInt()
+        canvas.drawCircle(150f, 150f, 82f, paint)
+        paint.color = 0xFF17505C.toInt()
+        canvas.drawRect(0f, 165f, 300f, 300f, paint)
+        paint.color = 0xFFE4572E.toInt()
+        for (i in 0..4) canvas.drawRoundRect(150f - 66f + i * 13f, 180f + i * 20f, 150f + 66f - i * 13f, 187f + i * 20f, 4f, 4f, paint)
+        return image
+    }
 }

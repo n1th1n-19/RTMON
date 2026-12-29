@@ -89,26 +89,26 @@ class RaceDesign(private val kit: DrawKit) : Design {
         val scaled = stat != Stat.NETWORK
         val alert = Stats.needsAttention(stat, history.latest)
         drawFace(canvas, x, y, radius, stat, ticks = 50, edge = 5f, major = 2f)
-        val numbers = radius * if (radius < 60f) .61f else .68f
+        val numbers = radius * if (radius < 60f) .6f else .65f
         if (scaled) for (i in 0..10 step if (radius < 60f) 2 else 1) {
             val angle = Math.toRadians((START + SWEEP * i / 10).toDouble())
             val red = if (stat == Stat.BATTERY) i <= 1 else i >= 9
             kit.text(
                 canvas, "$i", x + cos(angle).toFloat() * numbers, y + sin(angle).toFloat() * numbers,
-                maxOf(radius * .175f, 10f), kit.condensed, if (red) kit.warning else kit.ink, Paint.Align.CENTER
+                maxOf(radius * .175f, 9f), kit.condensed, if (red) kit.warning else kit.ink, Paint.Align.CENTER
             )
         }
         val unit = Stats.measure(stat, history.latest).unit
         // On a small dial a longer name would sit under the needle at low readings.
         val note = if (!scaled) unit else if (radius < 60f) "" else "×10"
         val label = "${kit.name(stat)} $note".trim()
-        val wheels = radius * .3f
-        val size = kit.fit(label, maxOf(radius * .16f, 10f), kit.condensed, radius * .85f)
-        kit.text(canvas, label, x, y + radius * .34f, size, kit.condensed, kit.ink, Paint.Align.CENTER)
+        val wheels = radius * if (radius < 60f) .25f else .3f
+        val size = kit.fit(label, maxOf(radius * .16f, 10f), kit.condensed, radius * .48f)
+        kit.text(canvas, label, x, y + radius * .37f, size, kit.condensed, kit.ink, Paint.Align.CENTER)
         drawWheels(canvas, digits(stat, history.latest, pad = !scaled), x, y + radius * .62f, wheels, Paint.Align.CENTER)
         // An alert needle always points down, so the space above the hub is free.
         if (alert) kit.warning(canvas, x, y - radius * .3f, size = maxOf(radius * .09f, 5f))
-        drawNeedle(canvas, x, y, radius, .86f, history.level(stat), alert)
+        drawNeedle(canvas, x, y, radius, if (!scaled) .86f else if (radius < 60f) .43f else .53f, history.level(stat), alert)
     }
 
     /** [named] writes the name on the face, for a dial with no label outside. */
@@ -121,7 +121,7 @@ class RaceDesign(private val kit: DrawKit) : Design {
         val size = if (named) radius * .34f else maxOf(radius * .4f, 11f)
         if (named) {
             val name = measure.unit.ifEmpty { kit.name(stat) }
-            kit.text(canvas, name, x, y + radius * .36f, radius * .28f, kit.condensed, kit.quiet, Paint.Align.CENTER)
+            kit.text(canvas, name, x, y + radius * .41f, kit.fit(name, radius * .28f, kit.condensed, radius * .42f), kit.condensed, kit.quiet, Paint.Align.CENTER)
         }
         kit.text(
             canvas, measure.number, x, y + radius * if (named) .7f else .68f, size, kit.condensed,
@@ -228,12 +228,12 @@ class RaceDesign(private val kit: DrawKit) : Design {
             val ink = if (rolling) WHITE_WHEEL_INK else WHEEL_INK
             fun digit(text: String, y: Float) =
                 kit.text(canvas, text, box.centerX(), y, size * .8f, kit.condensed, ink, Paint.Align.CENTER)
-            digit("$char", if (rolling) middle - size * .12f else middle)
+            digit("$char", if (rolling) middle - size * .1f else middle)
             if (rolling) digit("${(char.digitToInt() + 1) % 10}", middle + size * .6f)
             if (size >= 26f) {
                 // The wheels curve away at the top and bottom.
                 kit.fill.color = SHADE
-                canvas.drawRect(box.left, box.top, box.right, box.top + size * .1f, kit.fill)
+                canvas.drawRect(box.left, box.top, box.right, box.top + size * .08f, kit.fill)
                 canvas.drawRect(box.left, box.bottom - size * .1f, box.right, box.bottom, kit.fill)
             }
             canvas.restore()

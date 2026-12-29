@@ -34,8 +34,10 @@ class FocusDesign(private val kit: DrawKit) : Design {
         val size = kit.fit("100%", (height * .38f).coerceAtMost(120f), kit.led, width - 2 * left)
         kit.text(canvas, number, left - size * .03f, nameMiddle + 14f + size * .38f, size, kit.led, ink)
         val peak = values.points.filterNotNull().maxOrNull()
-        if (width >= 250f && peak != null) {
-            kit.text(canvas, kit.peak(peak.roundToInt()), width - left, nameMiddle, kit.labelSize, kit.medium, kit.quiet, Paint.Align.RIGHT)
+        val told = if (peak == null) "" else kit.peak(peak.roundToInt())
+        val taken = name + if (alert) 26f else 0f
+        if (width >= 250f && taken + 10f + kit.width(told, kit.labelSize, kit.medium) <= width - 2 * left) {
+            kit.text(canvas, told, width - left, nameMiddle, kit.labelSize, kit.medium, kit.quiet, Paint.Align.RIGHT)
         }
     }
 }

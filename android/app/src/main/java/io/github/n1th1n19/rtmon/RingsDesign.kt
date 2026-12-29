@@ -60,7 +60,7 @@ class RingsDesign(private val kit: DrawKit) : Design {
             kit.text(canvas, kit.unit(measure), x, first + kit.labelSize * 1.35f, kit.labelSize, kit.medium, kit.quiet, Paint.Align.CENTER)
         } else {
             val label = if (radius >= 45f && measure.unit.isNotEmpty()) measure.unit else kit.name(stat)
-            val labelSize = kit.fit(label, labelMax, kit.medium, room * .75f)
+            val labelSize = kit.fit(label, labelMax, kit.medium, room * .58f)
             kit.text(canvas, label, x, numberY + size * .42f + labelSize * .75f, labelSize, kit.medium, kit.quiet, Paint.Align.CENTER)
         }
     }
