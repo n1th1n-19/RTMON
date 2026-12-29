@@ -1,3 +1,8 @@
+# 2026-12-29 — Four more designs
+
+## Changes
+- New designs: Bars, Terminal, Glass and Focus, which makes ten
+
 # 2026-12-29 — Open-source LED font
 
 ## Changes

@@ -23,11 +23,17 @@
     <string name="status_not_added">Widget not added yet</string>
     <string name="pin_unsupported">Your launcher can\'t add widgets from apps.\nLong-press the home screen → Widgets → RTMON</string>
 
+    <string name="peak">Peak %1$d%% in the last 100 s</string>
+
     <string name="style_dot_matrix">Dot Matrix</string>
     <string name="style_cluster">Digital cluster</string>
     <string name="style_race">Race odometer</string>
     <string name="style_rings">Rings</string>
     <string name="style_material">Material You</string>
+    <string name="style_bars">Bars</string>
+    <string name="style_terminal">Terminal</string>
+    <string name="style_glass">Glass</string>
+    <string name="style_focus">Focus</string>
     <string name="style_classic">Classic</string>
     <string name="picker_title">Choose a design</string>
     <string name="picker_hint">Tap a design to use it for this widget. The readings are examples.</string>

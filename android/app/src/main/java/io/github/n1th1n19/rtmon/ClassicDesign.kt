@@ -1,7 +1,6 @@
 package io.github.n1th1n19.rtmon
 
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 
@@ -56,17 +55,9 @@ class ClassicDesign(private val kit: DrawKit) : Design {
     }
 
     private fun drawGraph(canvas: Canvas, area: RectF, stat: Stat, history: History) {
-        val max = if (stat == Stat.NETWORK) history.scale(NETWORK_FLOOR) else 100f
-        val inset = LINE / 2
-        val step = (area.width() - 2 * inset) / (History.SIZE - 1)
-        fun x(slot: Int) = area.left + inset + slot * step
-        fun y(value: Float) =
-            area.bottom - inset - (area.height() - 2 * inset) * (value / max).coerceIn(0f, 1f)
-
         canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(area, 4f, 4f, Path.Direction.CW) })
         canvas.drawColor(kit.color(R.color.widget_graph_background))
-        kit.stroke.strokeCap = Paint.Cap.ROUND
         kit.stroke.color = kit.color(R.color.widget_grid)
         kit.stroke.strokeWidth = 1f
         for (i in 1..3) {
@@ -74,26 +65,7 @@ class ClassicDesign(private val kit: DrawKit) : Design {
             canvas.drawLine(area.left, lineY, area.right, lineY, kit.stroke)
         }
 
-        val accent = kit.accent(stat)
-        for (run in history.runs()) {
-            val line = Path()
-            run.forEachIndexed { i, (slot, value) ->
-                if (i == 0) line.moveTo(x(slot), y(value)) else line.lineTo(x(slot), y(value))
-            }
-            // A lone reading between two gaps still shows, as a dot.
-            if (run.size == 1) line.lineTo(x(run[0].first) + 0.01f, y(run[0].second))
-            val shape = Path(line).apply {
-                lineTo(x(run.last().first), area.bottom)
-                lineTo(x(run.first().first), area.bottom)
-                close()
-            }
-            kit.fill.color = accent
-            kit.fill.alpha = 36
-            canvas.drawPath(shape, kit.fill)
-            kit.stroke.color = accent
-            kit.stroke.strokeWidth = LINE
-            canvas.drawPath(line, kit.stroke)
-        }
+        kit.graph(canvas, area, stat, history, kit.accent(stat), thickness = 2f, shade = 36)
         canvas.restore()
     }
 
@@ -101,6 +73,5 @@ class ClassicDesign(private val kit: DrawKit) : Design {
         const val GAP = 6f
         const val MIN_ROW = 18f
         const val NUMBER = 20f
-        const val LINE = 2f
     }
 }

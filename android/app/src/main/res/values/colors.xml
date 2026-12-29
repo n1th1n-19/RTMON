@@ -40,4 +40,12 @@
     <color name="material_fill">#8FBFE6</color>
     <color name="material_ink">#0B2239</color>
     <color name="material_alert">#FFB4AB</color>
+
+    <!-- Terminal and Glass look the same in light and dark -->
+    <color name="terminal_background">#0B0F0C</color>
+    <color name="terminal_text">#8BE9A8</color>
+    <color name="terminal_dim">#5E8F6D</color>
+    <color name="terminal_warning">#FF5A52</color>
+    <color name="glass_background">#A3080C14</color>
+    <color name="glass_warning">#FFB4AB</color>
 </resources>
