@@ -9,6 +9,10 @@ enum class WidgetStyle(val title: Int, val background: Int, val backgroundColor:
     RACE(R.string.style_race, R.drawable.widget_background_race, R.color.race_background),
     RINGS(R.string.style_rings, R.drawable.widget_background, R.color.widget_background),
     MATERIAL_YOU(R.string.style_material, R.drawable.widget_background_material, R.color.material_background),
+    BARS(R.string.style_bars, R.drawable.widget_background, R.color.widget_background),
+    TERMINAL(R.string.style_terminal, R.drawable.widget_background_terminal, R.color.terminal_background),
+    GLASS(R.string.style_glass, R.drawable.widget_background_glass, R.color.glass_background),
+    FOCUS(R.string.style_focus, R.drawable.widget_background, R.color.widget_background),
     CLASSIC(R.string.style_classic, R.drawable.widget_background, R.color.widget_background);
 
     fun design(kit: DrawKit): Design = when (this) {
@@ -17,6 +21,10 @@ enum class WidgetStyle(val title: Int, val background: Int, val backgroundColor:
         RACE -> RaceDesign(kit)
         RINGS -> RingsDesign(kit)
         MATERIAL_YOU -> MaterialDesign(kit)
+        BARS -> BarsDesign(kit)
+        TERMINAL -> TerminalDesign(kit)
+        GLASS -> GlassDesign(kit)
+        FOCUS -> FocusDesign(kit)
         CLASSIC -> ClassicDesign(kit)
     }
 }

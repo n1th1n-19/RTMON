@@ -27,6 +27,9 @@ class DrawKit(private val context: Context) {
     /** Colour behind the drawing, for marks that need to look cut out. */
     var surface = color(R.color.widget_background)
 
+    /** The widget's corner radius. */
+    val corner = context.resources.getDimension(R.dimen.widget_radius) / context.resources.displayMetrics.density
+
     /** Follows the phone's text size, within what a widget can fit. */
     val labelSize = 12f * context.resources.configuration.fontScale.coerceIn(1f, 1.3f)
 
@@ -59,6 +62,8 @@ class DrawKit(private val context: Context) {
             Stat.NETWORK -> R.string.label_network
         }
     )
+
+    fun peak(percent: Int): String = context.getString(R.string.peak, percent)
 
     /** The unit to print next to a number that has its own percent sign removed. */
     fun unit(measure: Measure) =
@@ -111,6 +116,39 @@ class DrawKit(private val context: Context) {
         stroke.strokeCap = Paint.Cap.ROUND
         canvas.drawLine(x, middle - size * .3f, x, middle + size * .17f, stroke)
         canvas.drawPoint(x, middle + size * .54f, stroke)
+    }
+
+    /** A line of the last readings, with breaks where nothing was measured. [shade] is the fill's opacity, 0 to 255. */
+    fun graph(
+        canvas: Canvas, area: RectF, stat: Stat, history: History, color: Int, thickness: Float, shade: Int
+    ) {
+        val max = if (stat == Stat.NETWORK) history.scale(NETWORK_FLOOR) else 100f
+        val inset = thickness / 2
+        val step = (area.width() - 2 * inset) / (History.SIZE - 1)
+        fun x(slot: Int) = area.left + inset + slot * step
+        fun y(value: Float) =
+            area.bottom - inset - (area.height() - 2 * inset) * (value / max).coerceIn(0f, 1f)
+
+        for (run in history.runs()) {
+            val line = Path()
+            run.forEachIndexed { i, (slot, value) ->
+                if (i == 0) line.moveTo(x(slot), y(value)) else line.lineTo(x(slot), y(value))
+            }
+            // A lone reading between two gaps still shows, as a dot.
+            if (run.size == 1) line.lineTo(x(run[0].first) + 0.01f, y(run[0].second))
+            val shape = Path(line).apply {
+                lineTo(x(run.last().first), area.bottom)
+                lineTo(x(run.first().first), area.bottom)
+                close()
+            }
+            fill.color = color
+            fill.alpha = shade
+            canvas.drawPath(shape, fill)
+            stroke.color = color
+            stroke.strokeWidth = thickness
+            stroke.strokeCap = Paint.Cap.ROUND
+            canvas.drawPath(line, stroke)
+        }
     }
 
     /** Part of a circle. Angles are clockwise from 3 o'clock. */
