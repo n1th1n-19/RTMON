@@ -1,6 +1,6 @@
 # 2026-12-28 — Widget fixes, new app ID
 
-**Uninstall the old RTMON before installing this version.** The app ID and signing key are new.
+**Uninstall the old RTMON before installing this version.** The app ID is new, so Android would otherwise keep both.
 
 ## Changes
 - App ID and package are now `io.github.n1th1n19.rtmon`
