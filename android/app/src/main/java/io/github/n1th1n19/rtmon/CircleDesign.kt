@@ -66,7 +66,7 @@ class CircleDesign(private val kit: DrawKit) {
             }
             CircleStyle.PIE -> drawPie(canvas, size, stat, history, color)
             CircleStyle.PULSE -> {
-                kit.graph(canvas, RectF(0f, size * .55f, size, size * .97f), stat, history, color, maxOf(2f, size * .015f), shade = 51)
+                kit.graph(canvas, RectF(0f, size * .62f, size, size * .97f), stat, history, color, maxOf(2f, size * .015f), shade = 51)
                 drawReading(canvas, size, stat, history, middle = .31f, label = .5f)
             }
             CircleStyle.ICON -> drawIcon(canvas, size, stat, history, big)

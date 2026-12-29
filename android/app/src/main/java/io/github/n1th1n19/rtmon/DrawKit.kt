@@ -83,6 +83,13 @@ class DrawKit(private val context: Context) {
     fun fit(text: String, size: Float, face: Typeface, room: Float): Float =
         size * minOf(1f, room / width(text, size, face))
 
+    /** As much of [text] as fits in [room], ending in "…" when something is left out. */
+    fun shorten(text: String, size: Float, face: Typeface, room: Float): String {
+        if (width(text, size, face) <= room) return text
+        val left = room - width("…", size, face) // This also sets the paint up for the next lines.
+        return if (left <= 0f) "" else text.take(textPaint.breakText(text, true, left, null)).trimEnd() + "…"
+    }
+
     /** Draws [text] with its digits centred on [middle], and returns its width. */
     fun text(
         canvas: Canvas, text: String, x: Float, middle: Float, size: Float, face: Typeface, color: Int,

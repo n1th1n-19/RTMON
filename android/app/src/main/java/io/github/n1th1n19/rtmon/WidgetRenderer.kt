@@ -20,6 +20,7 @@ class WidgetRenderer(private val context: Context) {
     private val compact = CompactDesign(kit)
     private val circle by lazy { CircleDesign(kit) }
     private val panels by lazy { PanelDesign(context, kit) }
+    private val players by lazy { PlayerDesign(context, kit) }
     private val designs = mutableMapOf<WidgetStyle, Design>()
 
     /** [maxPixels] keeps the update under Android's memory limit for widget images. */
@@ -44,8 +45,11 @@ class WidgetRenderer(private val context: Context) {
     fun draw(canvas: Canvas, look: CircleLook, sizeDp: Float, history: Map<Stat, History>) =
         circle.draw(canvas, sizeDp, look, history[look.stat] ?: History())
 
-    fun draw(canvas: Canvas, panel: Panel, widthDp: Float, heightDp: Float, readings: Readings) =
-        panels.draw(canvas, widthDp, heightDp, panel, readings)
+    fun draw(canvas: Canvas, panel: Panel, widthDp: Float, heightDp: Float, readings: Readings) {
+        if (!panel.shape.isPlayer) return panels.draw(canvas, widthDp, heightDp, panel, readings)
+        kit.surface = kit.color(panel.backgroundColor)
+        players.draw(canvas, widthDp, heightDp, panel, readings.song)
+    }
 
     private fun image(widthDp: Float, heightDp: Float, maxPixels: Int, draw: (Canvas) -> Unit): Bitmap {
         val scale = density * minOf(1f, sqrt(maxPixels / (widthDp * heightDp * density * density)))

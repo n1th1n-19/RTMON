@@ -45,6 +45,14 @@ data class Readings(
     val memory: Memory? = null,
     /** False when CPU is clock load, because the phone hides its real use. */
     val trueCpu: Boolean = false,
+    /** Only read when something shows it. */
+    val song: Song = Song(),
 ) {
     fun of(stat: Stat) = history[stat] ?: History()
+
+    companion object {
+        /** For the now-playing widgets, which need nothing else. */
+        fun of(song: Song) =
+            Readings(emptyMap(), History(), History(), emptyMap(), null, null, emptyList(), 0L, null, 0L, song = song)
+    }
 }

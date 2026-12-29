@@ -13,6 +13,7 @@ A real-time system monitoring widget for any Android phone (6.0 and up). Shows l
 - Ten designs: Dot Matrix, Digital cluster (a car dashboard), Race odometer (rev counters and number wheels), Rings, Material You (colors from your wallpaper), Bars, Terminal, Glass (see-through), Focus (one big CPU number) and Classic line graphs. All but Terminal and Glass follow light and dark mode
 - Circle widgets for one reading, from a single cell up, in ten designs: Dot ring, Ring, Gauge, Segments, Liquid, Pie, Pulse, Icon, Rev counter and Digital dial. Add one from the app. On Android 12+ a long press changes it; on older versions, remove it and add it again
 - Twelve more widgets: Battery, Storage, Uptime, Pill, Network (download and upload), Circle row, Heatmap (the last 13 minutes, one dot per reading), Data odometer, Charge bar, Triple rings, CPU cores, and Clock and stats. See [More widgets](#more-widgets)
+- Eight now-playing widgets with buttons, from a small pill to a cassette. See [Now playing](#now-playing)
 - Resizes from a small 2×1 strip to a full screen, showing what fits
 - Red only ever means "needs attention": high CPU or RAM, a low or hot battery (45 °C and up), or storage that is 95% full
 - Works with screen readers
@@ -57,7 +58,7 @@ APK output: `app/build/outputs/apk/release/app-release.apk`
 
 ## More widgets
 
-**From the app (Android 8+):** open RTMON → tap one → **Add to home screen**. **Circles**, **Small** and **Wide** at the top show one kind.
+**From the app (Android 8+):** open RTMON → tap one → **Add to home screen**. **Circles**, **Small**, **Wide** and **Music** at the top show one kind.
 
 **From the home screen:** the widget list has one entry for each size. On Android 12+ a long press changes what it shows; on older versions, choose when you add it.
 
@@ -67,6 +68,25 @@ APK output: `app/build/outputs/apk/release/app-release.apk`
 | **RTMON strip** | 4×1 | Network, Circle row, Heatmap for CPU or network, Data odometer, Charge bar |
 | **RTMON square** | 2×2 | Triple rings, CPU cores |
 | **RTMON clock** | 4×2 | Time and date with the four main stats |
+
+---
+
+## Now playing
+
+Eight players show the current song and have buttons for previous, play or pause, and next. **Music** at the top of the app shows them all.
+
+| Entry | Size | Shows one of |
+| --- | --- | --- |
+| **RTMON player small** | 2×1 | Player pill (play or pause only) |
+| **RTMON player strip** | 4×1 | Player bar, Dot player |
+| **RTMON player square** | 2×2 | Album cover, Record, Click wheel |
+| **RTMON player large** | 4×2 | Player card, Cassette |
+
+**To see the song,** tap a player in the app → **Allow access to what's playing** → turn on RTMON. Android only shares the current song together with notification access. RTMON doesn't read your notifications and has no internet permission. The code is in [Player.kt](android/app/src/main/java/io/github/n1th1n19/rtmon/Player.kt). Without access, the buttons still work.
+
+**Switch blocked?** Android 13 and up do this for apps that don't come from a store. Try the switch once, then open RTMON's app info → ⋮ → **Allow restricted settings**.
+
+**On the lock screen:** the players are marked for lock screens, but the phone decides whether it shows widgets there. Google has added this to newer Android versions, and each phone maker chooses whether to offer it. Look for widgets in your phone's lock screen settings. On Samsung phones, the LockStar module of Good Lock may be able to add them. The song then shows without unlocking.
 
 ---
 

@@ -37,6 +37,10 @@ class SystemStatsWidget : AppWidgetProvider() {
                 if (id != AppWidgetManager.INVALID_APPWIDGET_ID && style != null) StyleStore(context).set(id, style)
                 refresh(context)
             }
+            else -> PlayerKey.values().find { it.action == intent.action }?.let {
+                Player.press(context, it)
+                refreshPlayers(context)
+            }
         }
     }
 
@@ -107,23 +111,63 @@ class SystemStatsWidget : AppWidgetProvider() {
 
         /** The extra widgets, by what they show and their sizes. */
         private fun refreshPanels(context: Context, sampler: StatsSampler, history: Map<Stat, History>, renderer: WidgetRenderer) {
-            val shapes = PanelShape.values().associateWith { ids(context, it.provider) }
-            if (shapes.values.all { it.isEmpty() }) return
+            val shapes = placed(context, PanelShape.values().filter { !it.isPlayer })
+            if (shapes.isNotEmpty()) drawPanels(context, shapes, sampler.readings(history), renderer)
+            refreshPlayers(context, renderer)
+        }
+
+        /** Only the now-playing widgets, for when the song changes between two ticks. */
+        fun refreshPlayers(context: Context, renderer: WidgetRenderer = WidgetRenderer(context)) {
+            val shapes = placed(context, PanelShape.values().filter { it.isPlayer })
+            if (shapes.isEmpty() || !context.getSystemService(PowerManager::class.java).isInteractive) return
+            drawPanels(context, shapes, Readings.of(Player.read(context)), renderer)
+        }
+
+        private fun placed(context: Context, shapes: List<PanelShape>) =
+            shapes.associateWith { ids(context, it.provider) }.filterValues { it.isNotEmpty() }
+
+        private fun drawPanels(context: Context, shapes: Map<PanelShape, IntArray>, readings: Readings, renderer: WidgetRenderer) {
             val manager = AppWidgetManager.getInstance(context)
             val store = PanelStore(context)
-            val readings = sampler.readings(history)
             shapes.forEach { (shape, ids) ->
                 ids.groupBy { store.panelOf(it, shape) to sizes(manager.getAppWidgetOptions(it), shape.width, shape.height) }
                     .forEach { (key, group) ->
                         val (panel, sizes) = key
                         val description = describePanel(context, panel, readings)
-                        manager.updateAppWidget(group.toIntArray(), views(context, R.layout.widget_system_stats, sizes, description) { width, height, maxPixels ->
+                        manager.updateAppWidget(group.toIntArray(), views(context, panel.layout, sizes, description, if (shape.isPlayer) openPlayer(context, panel, readings.song) else openApp(context)) { width, height, maxPixels ->
                             setInt(android.R.id.background, "setBackgroundResource", panel.background)
+                            if (shape.isPlayer) setPlayerKeys(context, this, readings.song)
                             renderer.renderPanel(panel, width, height, readings, maxPixels)
                         })
                     }
             }
         }
+
+        private fun setPlayerKeys(context: Context, views: RemoteViews, song: Song) = PlayerKey.values().forEach { key ->
+            val label = when (key) {
+                PlayerKey.PREVIOUS -> R.string.player_previous
+                PlayerKey.NEXT -> R.string.player_next
+                PlayerKey.PLAY -> if (song.playing) R.string.player_pause else R.string.player_play
+            }
+            // Android skips a button that the layout doesn't have.
+            views.setContentDescription(key.view, context.getString(label))
+            views.setOnClickPendingIntent(key.view, PendingIntent.getBroadcast(
+                context, 0, Intent(context, SystemStatsWidget::class.java).setAction(key.action),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            ))
+        }
+
+        /** The app that plays, or this widget's page in RTMON, which explains how to allow access. */
+        private fun openPlayer(context: Context, panel: Panel, song: Song): PendingIntent =
+            Player.controller(context)?.takeIf { song.allowed }?.sessionActivity ?: openApp(context, panel)
+
+        private fun openApp(context: Context, panel: Panel? = null): PendingIntent = PendingIntent.getActivity(
+            context, if (panel == null) 0 else 1 + panel.ordinal,
+            Intent(context, WidgetLauncherActivity::class.java).apply {
+                if (panel != null) putExtra(WidgetLauncherActivity.EXTRA_WIDGET, Offer.Extra(panel).key)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         fun anyWidget(context: Context) = KINDS.any { ids(context, it).isNotEmpty() }
 
@@ -170,15 +214,11 @@ class SystemStatsWidget : AppWidgetProvider() {
         /** One layout per size. [draw] gets a width, a height and a pixel limit, and returns the content. */
         private fun views(
             context: Context, layout: Int, sizes: List<Pair<Float, Float>>, description: String,
-            draw: RemoteViews.(Float, Float, Int) -> Bitmap
+            open: PendingIntent = openApp(context), draw: RemoteViews.(Float, Float, Int) -> Bitmap
         ): RemoteViews {
             // Android rejects updates whose images exceed 1.5 screens in total, so stay at one.
             val screen = context.resources.displayMetrics
             val maxPixels = screen.widthPixels * screen.heightPixels / sizes.size
-            val open = PendingIntent.getActivity(
-                context, 0, Intent(context, WidgetLauncherActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
             val views = sizes.map { (width, height) ->
                 RemoteViews(context.packageName, layout).apply {
                     setImageViewBitmap(R.id.widget_content, draw(width, height, maxPixels))

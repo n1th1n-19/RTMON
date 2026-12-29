@@ -10,6 +10,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.view.View
@@ -197,7 +199,7 @@ class WidgetTest {
             for (shape in PanelShape.values()) {
                 val panel = shape.panels.first()
                 val content = renderer.renderPanel(panel, shape.width, shape.height, readings, Int.MAX_VALUE)
-                preview(shape.name.lowercase(), content, panel.backgroundColor)
+                preview(shape.name.lowercase(), content, panel.backgroundColor.takeIf { panel.background != 0 })
             }
         }
     }
@@ -210,7 +212,7 @@ class WidgetTest {
             while (parser.next() != XmlPullParser.START_TAG) Unit
             parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "previewImage", 0)
         }
-        assertEquals(6, previews.size)
+        assertEquals(10, previews.size)
         assertEquals(previews.size, previews.distinct().size)
         for (id in previews) assertTrue(app.resources.getResourceEntryName(id).startsWith("preview_"))
     }
@@ -246,6 +248,95 @@ class WidgetTest {
         assertEquals(Panel.BATTERY, store.panelOf(first, PanelShape.SMALL))
     }
 
+    @Test fun `player buttons reach the player and widgets follow the song`() {
+        val id = widgets.createWidget(PlayerLargeWidget::class.java, R.layout.widget_player_row)
+        fun spoken() = "${widgets.getViewFor(id).findViewById<View>(R.id.widget_content).contentDescription}"
+        assertEquals("Now playing. Tap to allow", spoken())
+        android.provider.Settings.Secure.putString(app.contentResolver, "enabled_notification_listeners", Player.listener(app).flattenToString())
+        assertTrue(Player.allowed(app))
+        SystemStatsWidget.refreshPlayers(app)
+        assertEquals("Nothing playing", spoken())
+
+        for (key in PlayerKey.values()) {
+            assertTrue("$key", widgets.getViewFor(id).findViewById<View>(key.view).performClick())
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+        }
+        val audio = shadowOf(app.getSystemService(android.media.AudioManager::class.java))
+        assertEquals(
+            PlayerKey.values().flatMap { listOf(it.code, it.code) }, audio.dispatchedMediaKeyEvents.map { it.keyCode }
+        )
+    }
+
+    @Test fun `a song moves on between two reports`() {
+        fun state(kind: Int, speed: Float) = android.media.session.PlaybackState.Builder().setState(kind, 10_000L, speed, 1_000L).build()
+        assertEquals(15_000L, Player.position(state(android.media.session.PlaybackState.STATE_PLAYING, 1f), 6_000L))
+        assertEquals(20_000L, Player.position(state(android.media.session.PlaybackState.STATE_PLAYING, 2f), 6_000L))
+        assertEquals(10_000L, Player.position(state(android.media.session.PlaybackState.STATE_PAUSED, 0f), 6_000L))
+        assertEquals("1:24", Stats.playTime(84_000L))
+        assertEquals("1:02:09", Stats.playTime(3_729_000L))
+    }
+
+    @Test fun `draws every player without a song and with long names`() {
+        val long = SampleData.song.copy(title = "A very long song title that never fits on one line", artist = "Several artists, and then some more", art = null, playing = false)
+        val songs = mapOf("example" to SampleData.song, "none" to Song(), "blocked" to Song(allowed = false), "long" to long)
+        for (night in listOf("notnight", "night")) {
+            RuntimeEnvironment.setQualifiers("+$night")
+            val renderer = WidgetRenderer(app)
+            for (panel in Panel.values().filter { it.shape.isPlayer }) for ((name, song) in songs) {
+                val content = renderer.renderPanel(panel, panel.shape.width, panel.shape.height, Readings.of(song), Int.MAX_VALUE)
+                val image = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
+                Canvas(image).apply {
+                    if (panel.background != 0) drawColor(ContextCompat.getColor(app, panel.backgroundColor))
+                    drawBitmap(content, 0f, 0f, null)
+                }
+                savePng("player/$night-${panel.name}-$name", image)
+            }
+        }
+    }
+
+    @Test fun `nothing overlaps the text in a widget`() {
+        val full = SampleData.usual.mapValues { (stat, history) -> history.add(if (stat == Stat.NETWORK) 888_000_000f else 100f) }
+        val moods = mapOf("usual" to SampleData.readings, "full" to SampleData.readings.copy(history = full))
+        val long = SampleData.song.copy(
+            title = "A very long song title that never fits on one line", artist = "Several artists, and then some more",
+            positionMs = 35_999_000L, durationMs = 36_000_000L
+        )
+        val songs = mapOf(
+            "example" to SampleData.song, "none" to Song(), "blocked" to Song(allowed = false), "long" to long, "radio" to long.copy(durationMs = 0L)
+        )
+        val problems = mutableListOf<String>()
+        fun check(name: String, w: Float, h: Float, draw: (Canvas) -> Unit) {
+            val filled = listOf("MATERIAL_YOU", "CIRCLE_LIQUID", "PILL_").any { name.startsWith(it) }
+            val paper = OverlapCanvas(Bitmap.createBitmap((w * 2).toInt(), (h * 2).toInt(), Bitmap.Config.ARGB_8888), filled)
+            paper.scale(2f, 2f)
+            draw(paper)
+            paper.problems().forEach { problems += "$name ${w.toInt()}x${h.toInt()}: $it" }
+        }
+        for (scale in listOf(1f, 1.3f)) {
+            RuntimeEnvironment.setFontScale(scale)
+            val renderer = WidgetRenderer(app)
+            for ((mood, readings) in moods) {
+                for (style in WidgetStyle.values()) for ((w, h) in listOf(330f to 170f, 250f to 110f, 157f to 157f, 380f to 300f)) {
+                    check("$style $mood x$scale", w, h) { renderer.draw(it, style, w, h, readings.history) }
+                }
+                for (style in CircleStyle.values()) for (stat in Stat.values()) {
+                    check("CIRCLE_$style $stat $mood x$scale", 74f, 74f) { renderer.draw(it, CircleLook(style, stat), 74f, readings.history) }
+                }
+                for (panel in Panel.values().filter { !it.shape.isPlayer }) {
+                    val (w, h) = panel.shape.width to panel.shape.height
+                    check("$panel $mood x$scale", w, h) { renderer.draw(it, panel, w, h, readings) }
+                }
+            }
+            for (panel in Panel.values().filter { it.shape.isPlayer }) for ((name, song) in songs) {
+                for ((w, h) in PLAYER_SIZES.getValue(panel.shape)) {
+                    check("$panel $name x$scale", w, h) { renderer.draw(it, panel, w, h, Readings.of(song)) }
+                }
+            }
+        }
+        File("build/overlaps.txt").apply { parentFile?.mkdirs() }.writeText(problems.joinToString("\n"))
+        assertTrue("${problems.size} overlaps, see build/overlaps.txt", problems.isEmpty())
+    }
+
     @Test fun `every size draws on a home screen`() {
         for (shape in PanelShape.values()) for (panel in shape.panels) {
             PanelStore(app).setNext(panel)
@@ -254,6 +345,15 @@ class WidgetTest {
         }
         val trail = StatsSampler(app).run { readings(sample()) }.trails.getValue(Stat.CPU)
         assertEquals(1, trail.points.size)
+    }
+
+    @Test fun `players can go on the lock screen`() {
+        val both = android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN or android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
+        for (id in listOf(R.xml.widget_player_small, R.xml.widget_player_strip, R.xml.widget_player_square, R.xml.widget_player_large)) {
+            val parser = app.resources.getXml(id)
+            while (parser.next() != XmlPullParser.START_TAG) Unit
+            assertEquals(both, parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "widgetCategory", 0))
+        }
     }
 
     @Test fun `circles keep their own look and share the alarm`() {
@@ -349,4 +449,42 @@ class WidgetTest {
         val file = File("build/widget-images/$name.png").apply { parentFile!!.mkdirs() }
         file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+}
+
+/** From the smallest a launcher allows to about what a lock screen gives. */
+private val PLAYER_SIZES = mapOf(
+    PanelShape.PLAYER_SMALL to listOf(157f to 72f, 110f to 48f, 180f to 100f, 157f to 220f),
+    PanelShape.PLAYER_STRIP to listOf(330f to 76f, 180f to 48f, 250f to 56f, 380f to 110f),
+    PanelShape.PLAYER_SQUARE to listOf(157f to 157f, 110f to 110f, 180f to 220f, 330f to 170f),
+    PanelShape.PLAYER_LARGE to listOf(330f to 170f, 180f to 100f, 250f to 110f, 380f to 300f),
+)
+
+/**
+ * Finds text that has something under it, over it, or that runs off the edge.
+ * A [filled] widget fills up with colour behind its text, so there only the other two count.
+ */
+private class OverlapCanvas(private val image: Bitmap, private val filled: Boolean) : Canvas(image) {
+    private class Mark(val text: String, val box: Rect, val after: IntArray)
+
+    private val marks = mutableListOf<Mark>()
+    private val found = mutableListOf<String>()
+
+    override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
+        val ink = Rect().also { paint.getTextBounds(text, 0, text.length, it) }
+        val placed = RectF(ink).apply { offset(x, y) }
+        @Suppress("DEPRECATION") matrix.mapRect(placed)
+        val box = Rect().also { placed.round(it) }
+        if (box.left < 0 || box.top < 0 || box.right > image.width || box.bottom > image.height) found += "'$text' runs off the edge"
+        // An odometer wheel shows part of the next digit, cut off by the edge of the wheel.
+        val nextDigit = text.length == 1 && !RectF(clipBounds).contains(x + ink.left, y + ink.top, x + ink.right, y + ink.bottom)
+        if (nextDigit || !box.intersect(0, 0, image.width, image.height)) return super.drawText(text, x, y, paint)
+        if (!filled && pixels(box).distinct().size > 1) found += "'$text' is drawn over something"
+        super.drawText(text, x, y, paint)
+        marks += Mark(text, box, pixels(box))
+    }
+
+    private fun pixels(box: Rect) = IntArray(box.width() * box.height())
+        .also { image.getPixels(it, 0, box.width(), box.left, box.top, box.width(), box.height()) }
+
+    fun problems() = found + marks.filter { !it.after.contentEquals(pixels(it.box)) }.map { "something is drawn over '${it.text}'" }
 }

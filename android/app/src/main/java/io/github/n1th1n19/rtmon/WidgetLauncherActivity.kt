@@ -8,7 +8,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+import android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS
+import android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
 import android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
+import android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -60,6 +63,7 @@ class WidgetLauncherActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Player.reconnect(this)
         slowed = !SystemStatsWidget.canUseExactAlarms(this)
         // A force stop or a changed permission cancels the alarms. Opening the app restarts them.
         SystemStatsWidget.refresh(this)
@@ -68,11 +72,13 @@ class WidgetLauncherActivity : ComponentActivity() {
     @Composable
     private fun App() {
         val settings = remember { Settings(this) }
+        // A tap on a now-playing widget can ask for its page.
+        val asked = Offer.find(intent.getStringExtra(EXTRA_WIDGET))
         var screen by rememberSaveable {
-            mutableStateOf(if (settings.welcomed || SystemStatsWidget.anyWidget(this)) Screen.WIDGETS else Screen.WELCOME)
+            mutableStateOf(if (asked != null) Screen.WIDGET else if (settings.welcomed || SystemStatsWidget.anyWidget(this)) Screen.WIDGETS else Screen.WELCOME)
         }
         var group by rememberSaveable { mutableStateOf(Group.ALL) }
-        var opened by rememberSaveable { mutableStateOf<String?>(null) }
+        var opened by rememberSaveable { mutableStateOf(asked?.key) }
         var stat by rememberSaveable { mutableStateOf<Stat?>(null) }
         val grid = rememberLazyStaggeredGridState()
         val scope = rememberCoroutineScope()
@@ -114,6 +120,7 @@ class WidgetLauncherActivity : ComponentActivity() {
                         WidgetScreen(
                             offer, { readings.value }, SystemStatsWidget.canPlace(this), phoneIsLight(),
                             onStat = { stat = it }, onAdd = { add(offer) }, onBack = { screen = Screen.WIDGETS },
+                            onAccess = ::openAccessSettings, onAppInfo = ::openAppSettings,
                         )
                     }
                     else -> WidgetsScreen(
@@ -138,10 +145,10 @@ class WidgetLauncherActivity : ComponentActivity() {
     @Composable
     private fun liveReadings() = LocalLifecycleOwner.current.lifecycle.let { lifecycle ->
         val sampler = remember { StatsSampler.live(applicationContext) }
-        produceState(remember { sampler.run { readings(sample()) } }) {
+        produceState(remember { sampler.run { readings(sample()) }.copy(song = Player.read(applicationContext)) }) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
-                    value = withContext(Dispatchers.IO) { sampler.run { readings(sample()) } }
+                    value = withContext(Dispatchers.IO) { sampler.run { readings(sample()) }.copy(song = Player.read(applicationContext)) }
                     delay(StatsSampler.LIVE_MS)
                 }
             }
@@ -165,6 +172,25 @@ class WidgetLauncherActivity : ComponentActivity() {
         }
     }
 
+    private fun openAccessSettings() {
+        val one = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) null else Intent(ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+            .putExtra(EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, Player.listener(this).flattenToString())
+        // Not every phone has the page for one app, so fall back to the list.
+        for (page in listOfNotNull(one, Intent(ACTION_NOTIFICATION_LISTENER_SETTINGS))) {
+            try {
+                return startActivity(page)
+            } catch (e: ActivityNotFoundException) {
+                continue
+            }
+        }
+        openAppSettings()
+    }
+
     private fun openAppSettings() =
         startActivity(Intent(ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+
+    companion object {
+        /** The [Offer.key] of the widget to open. */
+        const val EXTRA_WIDGET = "widget"
+    }
 }

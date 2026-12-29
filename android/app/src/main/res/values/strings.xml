@@ -189,4 +189,37 @@
     <string name="widget_cpu_note">CPU shows how fast the cores run compared with their top speed. Android hides the true CPU use from apps.</string>
     <string name="widget_light_note">Your phone uses light mode, so most widgets are light on the home screen.</string>
     <string name="widget_change_note">To change it later, long-press the widget on your home screen.</string>
+
+    <!-- Now playing -->
+    <string name="group_music">Music</string>
+    <string name="player_small_label" translatable="false">RTMON player small</string>
+    <string name="player_strip_label" translatable="false">RTMON player strip</string>
+    <string name="player_square_label" translatable="false">RTMON player square</string>
+    <string name="player_large_label" translatable="false">RTMON player large</string>
+    <string name="player_access_label">RTMON now playing</string>
+    <string name="player_description">What is playing, with buttons</string>
+    <string name="player_pill">Player pill</string>
+    <string name="player_bar">Player bar</string>
+    <string name="player_dots">Dot player</string>
+    <string name="player_cover">Album cover</string>
+    <string name="player_record">Record</string>
+    <string name="player_wheel">Click wheel</string>
+    <string name="player_card">Player card</string>
+    <string name="player_cassette">Cassette</string>
+    <string name="player_title">Now playing</string>
+    <string name="player_nothing">Nothing playing</string>
+    <string name="player_allow">Tap to allow</string>
+    <string name="player_playing">playing</string>
+    <string name="player_paused">paused</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_next">Next</string>
+    <string name="player_note">Works with any app that shows its player in your notifications. Tap the widget to open that app.</string>
+    <string name="player_lock_note">On phones that have lock screen widgets, you can add this one there too, in the phone\'s lock screen settings. The song then shows without unlocking.</string>
+    <string name="access_title">Allow access to what\'s playing</string>
+    <string name="access_why">Android only shares this together with notification access. RTMON doesn\'t read your notifications and never goes online.</string>
+    <string name="access_blocked">Is the switch blocked?</string>
+    <string name="access_blocked_how">Try the switch once. Then open RTMON\'s app info here, tap ⋮ at the top and choose Allow restricted settings.</string>
+    <string name="widget_example">Size %1$s. The song here is an example, because RTMON sees nothing playing.</string>
 </resources>

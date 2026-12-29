@@ -101,6 +101,14 @@ object Stats {
         }
     }
 
+    /** A place in a song, such as "3:05" or "1:02:09". */
+    fun playTime(ms: Long): String {
+        val seconds = maxOf(0L, ms) / 1000
+        val hours = seconds / 3600
+        return if (hours > 0) String.format(Locale.US, "%d:%02d:%02d", hours, seconds / 60 % 60, seconds % 60)
+        else String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60)
+    }
+
     /** Six odometer digits. They count megabytes, then gigabytes once those no longer fit. */
     fun odometer(bytes: Long?): Measure {
         val mb = (bytes ?: return Measure("------", "MB")) / 1_000_000

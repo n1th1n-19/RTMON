@@ -13,6 +13,7 @@ enum class Group(val title: Int) {
     CIRCLES(R.string.group_circles),
     SMALL(R.string.group_small),
     WIDE(R.string.group_wide),
+    MUSIC(R.string.group_music),
 }
 
 /** A widget the app can add. [key] is saved while the app is in the background. */
@@ -28,14 +29,17 @@ sealed class Offer(val key: String, val title: Int, val group: Group, val cells:
             PanelShape.CLOCK -> Group.LARGE
             PanelShape.STRIP -> Group.WIDE
             PanelShape.SMALL, PanelShape.SQUARE -> Group.SMALL
+            else -> Group.MUSIC
         },
         when (panel.shape) {
-            PanelShape.CLOCK -> 4 to 2
-            PanelShape.STRIP -> 4 to 1
-            PanelShape.SMALL -> 2 to 1
-            PanelShape.SQUARE -> 2 to 2
+            PanelShape.CLOCK, PanelShape.PLAYER_LARGE -> 4 to 2
+            PanelShape.STRIP, PanelShape.PLAYER_STRIP -> 4 to 1
+            PanelShape.SMALL, PanelShape.PLAYER_SMALL -> 2 to 1
+            PanelShape.SQUARE, PanelShape.PLAYER_SQUARE -> 2 to 2
         }
     )
+
+    val isPlayer get() = this is Extra && panel.shape.isPlayer
 
     /** Whether it shows the CPU number that needs explaining on Android 8 and up. */
     val showsCpu get() = when (this) {
@@ -57,28 +61,34 @@ sealed class Offer(val key: String, val title: Int, val group: Group, val cells:
             main(WidgetStyle.DOT_MATRIX),
             circle(CircleStyle.DOT_RING, Stat.CPU), extra(Panel.BATTERY), extra(Panel.STORAGE),
             extra(Panel.NETWORK),
+            extra(Panel.PLAYER_CARD),
             main(WidgetStyle.CLUSTER),
             circle(CircleStyle.GAUGE, Stat.RAM), circle(CircleStyle.LIQUID, Stat.BATTERY),
             extra(Panel.HEATMAP_CPU),
+            extra(Panel.PLAYER_COVER), extra(Panel.PLAYER_WHEEL),
             extra(Panel.CLOCK),
             extra(Panel.PILL_CPU), extra(Panel.TRIPLE_RINGS), extra(Panel.PILL_BATTERY),
             main(WidgetStyle.RACE),
             circle(CircleStyle.REV_COUNTER, Stat.CPU), circle(CircleStyle.DIGITAL_DIAL, Stat.RAM),
             extra(Panel.ODOMETER),
             main(WidgetStyle.RINGS),
+            extra(Panel.PLAYER_BAR),
             extra(Panel.CORES), circle(CircleStyle.SEGMENTS, Stat.BATTERY),
             extra(Panel.CHARGE_BAR),
             main(WidgetStyle.GLASS),
             circle(CircleStyle.PULSE, Stat.NETWORK), extra(Panel.UPTIME), extra(Panel.PILL_NETWORK),
             main(WidgetStyle.TERMINAL),
             extra(Panel.CIRCLE_ROW),
+            extra(Panel.PLAYER_CASSETTE),
             main(WidgetStyle.MATERIAL_YOU),
             circle(CircleStyle.PIE, Stat.RAM), circle(CircleStyle.ICON, Stat.BATTERY),
             main(WidgetStyle.FOCUS),
             extra(Panel.HEATMAP_NETWORK),
+            extra(Panel.PLAYER_DOTS),
             main(WidgetStyle.BARS),
             main(WidgetStyle.CLASSIC),
-            circle(CircleStyle.RING, Stat.CPU), extra(Panel.PILL_RAM),
+            circle(CircleStyle.RING, Stat.CPU), extra(Panel.PLAYER_RECORD),
+            extra(Panel.PILL_RAM), extra(Panel.PLAYER_PILL),
         )
 
         fun of(group: Group) = if (group == Group.ALL) wall else wall.filter { it.group == group }
@@ -107,7 +117,9 @@ class OfferPainter(private val context: Context) {
             is Offer.Circle -> renderer.draw(canvas, offer.look, minOf(w, h), readings.history)
             is Offer.Extra -> {
                 if (offer.panel.background != 0) background(canvas, w, h, offer.panel.backgroundColor)
-                renderer.draw(canvas, offer.panel, w, h, readings)
+                // Without a song every design would be empty, so then the app shows an example that says so.
+                val shown = if (offer.isPlayer && readings.song.title == null) readings.copy(song = SampleData.song) else readings
+                renderer.draw(canvas, offer.panel, w, h, shown)
             }
         }
         canvas.restore()

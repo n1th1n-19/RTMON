@@ -59,7 +59,7 @@ class ClusterDesign(private val kit: DrawKit) : Design {
             kit.stroke.strokeWidth = if (i % 4 == 0) 1.5f else 1f
             canvas.drawLine(x + dx * scale, y + dy * scale, x + dx * inner, y + dy * inner, kit.stroke)
             if (scaled && i % 4 == 0) {
-                kit.text(canvas, "${i * 5}", x + dx * radius * .865f, y + dy * radius * .865f, radius * .16f, kit.medium, kit.quiet, Paint.Align.CENTER)
+                kit.text(canvas, "${i * 5}", x + dx * radius * .865f, y + dy * radius * .865f, radius * if (i == 20) .115f else .16f, kit.medium, kit.quiet, Paint.Align.CENTER)
             }
         }
         if (stat == Stat.BATTERY) kit.arc(canvas, x, y, scale, START, SWEEP * .15f, 3f, kit.warning, Paint.Cap.BUTT)
