@@ -2,7 +2,9 @@
 
 A real-time system monitoring widget for any Android phone (6.0 and up). Shows live CPU, RAM, battery, and network stats directly on your home screen — with color-coded graphs and a retro LED Dot-Matrix aesthetic.
 
-![RTMON widget screenshot](assets/screenshots/shots.jpg)
+![Four screens of the RTMON app: all widgets, the now-playing widgets, the circle widgets, and the readings](assets/screenshots/app.webp)
+
+*Drawn by the app itself, with example readings and an example song.*
 
 ---
 
