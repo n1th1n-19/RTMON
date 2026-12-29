@@ -3,6 +3,7 @@ package io.github.n1th1n19.rtmon
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +25,8 @@ class CirclePickerActivity : Activity() {
     private val store by lazy { CircleStore(this) }
     private val renderer by lazy { WidgetRenderer(this) }
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.themed())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

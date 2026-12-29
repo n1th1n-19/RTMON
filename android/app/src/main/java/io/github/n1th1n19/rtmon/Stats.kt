@@ -16,6 +16,9 @@ object Stats {
     const val UNKNOWN = "--"
     private const val KB = 1024f
 
+    /** Android delays alarms set closer than this. */
+    private const val SOONEST_MS = 5_000L
+
     // Percent levels that turn a value red.
     private const val HIGH_LOAD = 90f
     private const val LOW_BATTERY = 15f
@@ -84,6 +87,9 @@ object Stats {
         }
     }
 
+    /** Counts in 1024s, as memory sizes are sold. */
+    fun gibibytes(bytes: Long) = String.format(Locale.US, "%.1f GB", bytes / (1024.0 * 1024 * 1024))
+
     /** The two largest units, such as "3d 14h", "14h 5m" or "5m". */
     fun duration(ms: Long): String {
         val minutes = maxOf(0L, ms) / 60_000
@@ -104,7 +110,13 @@ object Stats {
     /** Time to the next refresh. With a clock on screen, one refresh lands just after each new minute. */
     fun nextRefresh(nowMs: Long, everyMs: Long, clock: Boolean): Long {
         val toMinute = 60_000 - nowMs % 60_000
-        return if (clock && toMinute >= everyMs && toMinute < 2 * everyMs) toMinute + 20 else everyMs
+        return when {
+            !clock -> everyMs
+            toMinute < SOONEST_MS -> SOONEST_MS
+            // Going straight to the minute also avoids a leftover wait that is too short for an alarm.
+            toMinute < everyMs + SOONEST_MS -> toMinute + 20
+            else -> everyMs
+        }
     }
 
     fun needsAttention(stat: Stat, value: Float?): Boolean = when {

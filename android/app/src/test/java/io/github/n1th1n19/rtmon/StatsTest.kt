@@ -71,6 +71,9 @@ class StatsTest {
         assertEquals(5_020, Stats.nextRefresh(55_000, 5_000, clock = true))
         assertEquals(5_000, Stats.nextRefresh(58_000, 5_000, clock = true))
         assertEquals(5_000, Stats.nextRefresh(0, 5_000, clock = true))
+        assertEquals(30_020, Stats.nextRefresh(30_000, 60_000, clock = true))
+        assertEquals(18_020, Stats.nextRefresh(42_000, 15_000, clock = true))
+        assertEquals(15_000, Stats.nextRefresh(0, 15_000, clock = true))
     }
 
     @Test fun `speeds never need more than four characters`() {

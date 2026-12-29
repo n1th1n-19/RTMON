@@ -32,9 +32,6 @@ class SystemStatsWidget : AppWidgetProvider() {
     }
 
     companion object {
-        /** Android delays alarms set closer than 5 seconds ahead, so this is the fastest rate. */
-        const val REFRESH_MS = 5_000L
-
         const val ACTION_TICK = "io.github.n1th1n19.rtmon.TICK"
 
         /** Redraws all widgets and restarts the alarm chain. Safe to call at any time. */
@@ -104,7 +101,7 @@ class SystemStatsWidget : AppWidgetProvider() {
         private fun scheduleNext(context: Context) {
             val alarms = context.getSystemService(AlarmManager::class.java)
             val clock = ids(context, ClockWidget::class.java).isNotEmpty()
-            val at = SystemClock.elapsedRealtime() + Stats.nextRefresh(System.currentTimeMillis(), REFRESH_MS, clock)
+            val at = SystemClock.elapsedRealtime() + Stats.nextRefresh(System.currentTimeMillis(), Settings(context).refreshSeconds * 1000L, clock)
             if (canUseExactAlarms(context)) {
                 alarms.setExact(AlarmManager.ELAPSED_REALTIME, at, tick(context))
             } else {

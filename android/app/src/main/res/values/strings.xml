@@ -17,15 +17,8 @@
     <string name="spoken_unknown">no reading</string>
     <string name="spoken_warning">(needs attention)</string>
 
-    <string name="add_widget">Add widget to home screen</string>
-    <string name="add_circle">Add a circle widget</string>
-    <string name="add_panel">Add another widget</string>
-    <string name="allow_refresh">Allow 5-second refresh</string>
-    <string name="status_added">Widget is on your home screen</string>
-    <string name="status_not_added">Widget not added yet</string>
     <string name="pin_unsupported">Your launcher can\'t add widgets from apps.\nLong-press the home screen → Widgets → RTMON</string>
 
-    <string name="peak">Peak %1$d%% in the last 100 s</string>
 
     <string name="style_dot_matrix">Dot Matrix</string>
     <string name="style_cluster">Digital cluster</string>
@@ -105,4 +98,94 @@
     <string name="charge_full_in">Full in %1$s</string>
     <string name="cores_fastest">Fastest %1$s</string>
     <string name="spoken_down_up">download %1$s, upload %2$s</string>
+
+    <string name="peak">Peak %1$d%% in the last %2$d s</string>
+    <string name="peak_minutes">Peak %1$d%% in the last %2$d min</string>
+
+    <!-- The app -->
+    <string name="back">Back</string>
+    <string name="settings">Settings</string>
+    <string name="add_a_widget">Add a widget</string>
+    <string name="open_details">open details</string>
+    <string name="needs_attention">Needs attention</string>
+    <string name="allow_refresh">Allow 5-second refresh</string>
+    <string name="allow_refresh_why">Android is slowing your widgets down. Turn on Alarms &amp; reminders for RTMON.</string>
+
+    <string name="problem_none">Your phone is running smoothly</string>
+    <string name="problem_unread">Waiting for readings</string>
+    <string name="problem_hot">Battery is hot</string>
+    <string name="problem_cpu">CPU is running high</string>
+    <string name="problem_ram">Memory is nearly full</string>
+    <string name="problem_battery">Battery is low</string>
+
+    <string name="stat_cpu">CPU</string>
+    <string name="stat_cpu_clock">CPU clock load</string>
+    <string name="stat_ram">Memory</string>
+    <string name="stat_battery">Battery</string>
+    <string name="stat_network">Network</string>
+    <string name="note_cores">%1$d cores, fastest %2$s</string>
+    <string name="note_memory">%1$s of %2$s used</string>
+    <string name="note_upload">Upload %1$s</string>
+
+    <string name="graph_from">%1$d seconds ago</string>
+    <string name="graph_to">Now</string>
+    <string name="fact_core">Core\u00A0%1$d</string>
+    <string name="fact_of">%1$s of %2$s</string>
+    <string name="fact_off">Off</string>
+    <string name="fact_used">Used</string>
+    <string name="fact_available">Available</string>
+    <string name="fact_total">Total</string>
+    <string name="fact_temperature">Temperature</string>
+    <string name="fact_voltage">Voltage</string>
+    <string name="fact_source">Power source</string>
+    <string name="fact_health">Health</string>
+    <string name="fact_download">Download</string>
+    <string name="fact_upload">Upload</string>
+    <string name="fact_data">Data used since restart</string>
+    <string name="source_battery">Battery</string>
+    <string name="source_charger">Charger</string>
+    <string name="source_usb">USB cable</string>
+    <string name="source_wireless">Wireless charger</string>
+    <string name="health_good">Good</string>
+    <string name="health_hot">Too hot</string>
+    <string name="health_cold">Too cold</string>
+    <string name="health_dead">Worn out</string>
+    <string name="health_voltage">Voltage too high</string>
+    <string name="health_failing">Failing</string>
+    <string name="about_clock_load">Android hides real CPU use from apps, so this compares each core\'s current speed with its top speed. It rises and falls with the load, but is not the same number.</string>
+    <string name="about_network">All apps together, over Wi-Fi and mobile data.</string>
+
+    <string name="theme">App theme</string>
+    <string name="theme_note">Auto follows your phone. Widgets always do.</string>
+    <string name="theme_system">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="update_every">Update widgets every</string>
+    <string name="update_note">Slower updates use less battery. Nothing updates while the screen is off.</string>
+    <string name="seconds">%1$d s</string>
+    <string name="default_design">Main widget design</string>
+    <string name="privacy">RTMON collects nothing and never goes online.</string>
+
+    <string name="help_title">If updates stop</string>
+    <string name="help_note">Battery settings for your phone</string>
+    <string name="help_why">Some phones stop apps in the background to save battery, and then the widgets freeze. To let RTMON keep going:</string>
+    <string name="help_step_open">Tap the button below to open RTMON\'s page in your phone\'s settings.</string>
+    <string name="help_step_battery">Tap Battery.</string>
+    <string name="help_step_unrestricted">Choose Unrestricted.</string>
+    <string name="help_step_samsung">On Samsung phones, also open Settings, then Battery, and take RTMON off the list of sleeping apps.</string>
+    <string name="help_step_autostart">On your brand of phone, also look for Autostart or Auto launch in the settings, and turn it on for RTMON.</string>
+    <string name="help_names">The names can differ a little between phones.</string>
+    <string name="help_open">Open RTMON\'s settings</string>
+
+    <string name="add_main">Main widget</string>
+    <string name="add_main_note">CPU, memory, battery and network together. Change its design in Settings.</string>
+    <string name="add_circle">Circle</string>
+    <string name="add_circle_note">One reading, from a single cell up, in ten designs.</string>
+    <string name="add_more">More widgets</string>
+    <string name="add_more_note">Network, battery, clock, storage, heatmap and others.</string>
+
+    <string name="welcome_title">See what your phone is doing</string>
+    <string name="welcome_text">Put CPU, memory, battery and network on your home screen. They update every 5 seconds while the screen is on.</string>
+    <string name="welcome_picture">Example of the main widget</string>
+    <string name="not_now">Not now</string>
 </resources>

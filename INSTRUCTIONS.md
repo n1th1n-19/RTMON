@@ -116,7 +116,7 @@ cd android
 
 ### Update interval
 
-`REFRESH_MS` in `SystemStatsWidget.kt`. Android delays app alarms set closer than 5 seconds ahead, so a lower value has no effect.
+`REFRESH_CHOICES` in `Settings.kt`. Android delays app alarms set closer than 5 seconds ahead, so a lower value has no effect.
 
 ### Graph history length
 
@@ -245,6 +245,8 @@ adb uninstall io.github.n1th1n19.rtmon
 | `…/rtmon/Stats.kt`, `History.kt` | Calculations, covered by unit tests |
 | `…/rtmon/WidgetRenderer.kt` | Turns a design into an image at the widget's size |
 | `…/rtmon/*Design.kt`, `DrawKit.kt` | The designs, and the shapes they share |
+| `…/rtmon/WidgetLauncherActivity.kt`, `AppScreens.kt` | The app: navigation, and its screens in Jetpack Compose |
+| `…/rtmon/Settings.kt` | Theme and refresh rate |
 | `…/rtmon/StylePickerActivity.kt` | Screen for choosing a design |
 | `…/rtmon/Circle*.kt` | The round widget: its designs, saved looks and picker |
 | `…/rtmon/Panel*.kt`, `Readings.kt` | The extra widgets: what each shows, their drawings, picker and readings |

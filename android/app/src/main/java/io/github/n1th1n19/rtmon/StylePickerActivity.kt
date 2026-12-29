@@ -3,6 +3,7 @@ package io.github.n1th1n19.rtmon
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -21,6 +22,8 @@ import kotlin.math.sin
  * and then the choice applies to all of them.
  */
 class StylePickerActivity : Activity() {
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.themed())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,11 +105,12 @@ object SampleData {
             download = History(usual.getValue(Stat.NETWORK).points.map { it!! * .9f }),
             upload = History(listOf(12, 14, 10, 18, 20, 16, 12, 10, 14, 22, 26, 24, 20, 18, 14, 12, 16, 20, 18, 6).map { it * 31_000f }),
             trails = mapOf(Stat.CPU to trail(100f), Stat.NETWORK to trail(1_200_000f)),
-            battery = BatteryDetails(Power.CHARGING, 36f, 4.2f, 40 * 60_000L),
+            battery = BatteryDetails(Power.CHARGING, 36f, 4.2f, 40 * 60_000L, R.string.source_usb, R.string.health_good),
             storage = Storage(128_000_000_000, 37_000_000_000),
             cores = listOf(34, 41, 28, 52, 66, 72, 58, 90).map { Core(it * 31_000L, 3_100_000L) },
             uptimeMs = 86 * 3_600_000L,
             dataBytes = 4_218_000_000,
             timeMs = System.currentTimeMillis(),
+            memory = Memory(5_260_000_000, 8_480_000_000),
         )
 }

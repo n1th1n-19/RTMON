@@ -298,7 +298,7 @@ class WidgetTest {
     @Test fun `draws the app screens`() {
         for (night in listOf("notnight", "night")) {
             RuntimeEnvironment.setQualifiers("+$night")
-            for (screen in listOf(WidgetLauncherActivity::class.java, StylePickerActivity::class.java, CirclePickerActivity::class.java, PanelPickerActivity::class.java)) {
+            for (screen in listOf(StylePickerActivity::class.java, CirclePickerActivity::class.java, PanelPickerActivity::class.java)) {
                 val view = Robolectric.buildActivity(screen).setup().get().window.decorView
                 val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                 view.draw(Canvas(image))

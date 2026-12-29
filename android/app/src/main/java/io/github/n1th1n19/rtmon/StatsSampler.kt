@@ -20,10 +20,15 @@ import kotlin.math.roundToInt
  * Counters and history live in SharedPreferences, not in memory, because Android
  * may kill the process between two ticks.
  */
-class StatsSampler(private val context: Context) {
+class StatsSampler private constructor(
+    private val context: Context, store: String, private val reuseMs: Long, private val staleMs: Long
+) {
+    /** For the widgets. */
+    constructor(context: Context) : this(
+        context, "stats", REUSE_MS, staleMs = Settings(context).refreshSeconds * 3_000L
+    )
 
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences("stats", Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences = context.getSharedPreferences(store, Context.MODE_PRIVATE)
 
     /** Reads the stats, unless the last reading is so recent that it can be reused. */
     fun sample(): Map<Stat, History> {
@@ -32,10 +37,10 @@ class StatsSampler(private val context: Context) {
         val elapsed = now - lastAt
         val known = lastAt >= 0L && elapsed >= 0L
         val history = Stat.values().associateWith { History.decode(prefs.getString(historyKey(it), null)) }
-        if (known && elapsed < REUSE_MS) return history
+        if (known && elapsed < reuseMs) return history
 
         // After a long pause the counters would give an average over the whole pause.
-        val comparable = known && elapsed <= STALE_MS
+        val comparable = known && elapsed <= staleMs
         val editor = prefs.edit().putLong(KEY_SAMPLED_AT, now)
         val (down, up) = traffic(editor, comparable, elapsed)
         val reading = mapOf(
@@ -72,16 +77,18 @@ class StatsSampler(private val context: Context) {
         uptimeMs = SystemClock.elapsedRealtime(),
         dataBytes = bytes()?.let { (received, sent) -> received + sent },
         timeMs = System.currentTimeMillis(),
+        memory = memory()?.let { Memory(it.totalMem - it.availMem, it.totalMem) },
+        trueCpu = Stats.parseCpuLine(readFirstLine("/proc/stat")) != null,
     )
 
     private fun batteryDetails(): BatteryDetails? {
         // Android keeps the last battery broadcast, so asking for it needs no receiver.
         val state = context.applicationContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
-        val plugged = state.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val plugged = state.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
         val power = when (state.getIntExtra(BatteryManager.EXTRA_STATUS, -1)) {
             BatteryManager.BATTERY_STATUS_CHARGING -> Power.CHARGING
             BatteryManager.BATTERY_STATUS_FULL -> Power.FULL
-            else -> if (plugged) Power.PLUGGED_IN else Power.ON_BATTERY
+            else -> if (plugged != 0) Power.PLUGGED_IN else Power.ON_BATTERY
         }
         val left = if (power == Power.CHARGING && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             context.getSystemService(BatteryManager::class.java).computeChargeTimeRemaining()
@@ -92,6 +99,22 @@ class StatsSampler(private val context: Context) {
             // Millivolts, though a few phones report whole volts.
             volts = state.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0).takeIf { it > 0 }?.let { if (it > 100) it / 1000f else it.toFloat() },
             fullInMs = left.takeIf { it > 0L },
+            source = when (plugged) {
+                0 -> R.string.source_battery
+                BatteryManager.BATTERY_PLUGGED_AC -> R.string.source_charger
+                BatteryManager.BATTERY_PLUGGED_USB -> R.string.source_usb
+                BatteryManager.BATTERY_PLUGGED_WIRELESS -> R.string.source_wireless
+                else -> null
+            },
+            health = when (state.getIntExtra(BatteryManager.EXTRA_HEALTH, 0)) {
+                BatteryManager.BATTERY_HEALTH_GOOD -> R.string.health_good
+                BatteryManager.BATTERY_HEALTH_OVERHEAT -> R.string.health_hot
+                BatteryManager.BATTERY_HEALTH_COLD -> R.string.health_cold
+                BatteryManager.BATTERY_HEALTH_DEAD -> R.string.health_dead
+                BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> R.string.health_voltage
+                BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> R.string.health_failing
+                else -> null
+            },
         )
     }
 
@@ -124,11 +147,13 @@ class StatsSampler(private val context: Context) {
         }
 
     private fun ram(): Float? {
-        val info = ActivityManager.MemoryInfo()
-        context.getSystemService(ActivityManager::class.java).getMemoryInfo(info)
-        if (info.totalMem <= 0L) return null
+        val info = memory() ?: return null
         return (info.totalMem - info.availMem) * 100f / info.totalMem
     }
+
+    private fun memory(): ActivityManager.MemoryInfo? = ActivityManager.MemoryInfo()
+        .also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+        .takeIf { it.totalMem > 0L }
 
     private fun battery(): Float? =
         context.getSystemService(BatteryManager::class.java)
@@ -165,7 +190,12 @@ class StatsSampler(private val context: Context) {
     companion object {
         /** Readings closer together than this are too noisy, so the last one is shown again. */
         const val REUSE_MS = 2_000L
-        const val STALE_MS = 15_000L
+
+        /** How often the app's own screens update. */
+        const val LIVE_MS = 2_000L
+
+        /** For the app, with a history of its own. */
+        fun live(context: Context) = StatsSampler(context, "live", reuseMs = LIVE_MS / 2, staleMs = LIVE_MS * 3)
 
         private const val KEY_SAMPLED_AT = "sampled_at"
         private const val KEY_CPU_TOTAL = "cpu_total"
