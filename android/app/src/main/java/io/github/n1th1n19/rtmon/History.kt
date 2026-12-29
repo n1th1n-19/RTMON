@@ -5,7 +5,7 @@ data class History(val points: List<Float?> = emptyList()) {
 
     val latest: Float? get() = points.lastOrNull()
 
-    fun add(value: Float?) = History((points + value).takeLast(SIZE))
+    fun add(value: Float?, size: Int = SIZE) = History((points + value).takeLast(size))
 
     /** Marks a pause (screen off, app stopped) so the graph shows a break, not a false line. */
     fun addGap() = if (latest == null) this else add(null)
@@ -34,10 +34,13 @@ data class History(val points: List<Float?> = emptyList()) {
 
     companion object {
         const val SIZE = 20
+
+        /** Readings in a heatmap: 13 minutes at one every 5 seconds. */
+        const val TRAIL = 156
         private const val GAP = "-"
 
-        fun decode(text: String?): History =
+        fun decode(text: String?, size: Int = SIZE): History =
             if (text.isNullOrEmpty()) History()
-            else History(text.split(",").map { it.toFloatOrNull() }.takeLast(SIZE))
+            else History(text.split(",").map { it.toFloatOrNull() }.takeLast(size))
     }
 }

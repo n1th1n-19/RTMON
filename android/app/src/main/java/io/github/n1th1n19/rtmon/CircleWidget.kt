@@ -5,7 +5,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
 
-/** The round widget. [SystemStatsWidget] draws it and runs the alarms for both kinds. */
+/** The round widget. [SystemStatsWidget] draws it and runs the alarms for every kind. */
 class CircleWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =

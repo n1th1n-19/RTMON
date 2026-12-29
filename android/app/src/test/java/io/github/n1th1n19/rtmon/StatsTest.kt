@@ -52,6 +52,27 @@ class StatsTest {
         assertEquals(Measure("250", "MB/s"), Stats.measure(Stat.NETWORK, 250f * 1024 * 1024))
     }
 
+    @Test fun `formats the extra readings`() {
+        assertEquals("37 GB", Stats.gigabytes(37_400_000_000))
+        assertEquals("1.5 GB", Stats.gigabytes(1_500_000_000))
+        assertEquals("1.2 TB", Stats.gigabytes(1_200_000_000_000))
+        assertEquals("3d 14h", Stats.duration(86 * 3_600_000L + 59_000))
+        assertEquals("14h 5m", Stats.duration((14 * 60 + 5) * 60_000L))
+        assertEquals("0m", Stats.duration(59_000))
+        assertEquals("2.8 GHz", Stats.gigahertz(2_790_000))
+        assertEquals(Measure("004218", "MB"), Stats.odometer(4_218_900_000))
+        assertEquals(Measure("001000", "GB"), Stats.odometer(1_000_000_000_000))
+        assertEquals("------", Stats.odometer(null).number)
+    }
+
+    @Test fun `a clock gets a refresh just after each minute`() {
+        assertEquals(5_000, Stats.nextRefresh(51_000, 5_000, clock = false))
+        assertEquals(9_020, Stats.nextRefresh(51_000, 5_000, clock = true))
+        assertEquals(5_020, Stats.nextRefresh(55_000, 5_000, clock = true))
+        assertEquals(5_000, Stats.nextRefresh(58_000, 5_000, clock = true))
+        assertEquals(5_000, Stats.nextRefresh(0, 5_000, clock = true))
+    }
+
     @Test fun `speeds never need more than four characters`() {
         var bytes = 1f
         while (bytes < 900f * 1024 * 1024) {

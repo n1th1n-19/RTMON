@@ -206,11 +206,11 @@ class RaceDesign(private val kit: DrawKit) : Design {
         return if (!pad || value == null) number else number.padStart(if ('.' in number) 4 else 3, '0')
     }
 
-    private fun wheelsWidth(digits: String, size: Float) =
+    fun wheelsWidth(digits: String, size: Float) =
         digits.sumOf { (if (it == '.') size * POINT else size * WHEEL + GAP).toDouble() }.toFloat() - GAP
 
     /** One wheel per digit. When there is room, the last wheel is white and shows the next digit coming up. */
-    private fun drawWheels(canvas: Canvas, digits: String, x: Float, middle: Float, size: Float, align: Paint.Align) {
+    fun drawWheels(canvas: Canvas, digits: String, x: Float, middle: Float, size: Float, align: Paint.Align) {
         val total = wheelsWidth(digits, size)
         var left = if (align == Paint.Align.CENTER) x - total / 2 else x - total
         digits.forEachIndexed { i, char ->

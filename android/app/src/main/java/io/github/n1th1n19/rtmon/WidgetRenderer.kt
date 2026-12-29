@@ -13,12 +13,13 @@ import kotlin.math.sqrt
  * graphs have no text view at all, so everything is drawn here. Designs work in dp;
  * the canvas is scaled to pixels.
  */
-class WidgetRenderer(context: Context) {
+class WidgetRenderer(private val context: Context) {
 
     private val density = context.resources.displayMetrics.density
     private val kit = DrawKit(context)
     private val compact = CompactDesign(kit)
     private val circle by lazy { CircleDesign(kit) }
+    private val panels by lazy { PanelDesign(context, kit) }
     private val designs = mutableMapOf<WidgetStyle, Design>()
 
     /** [maxPixels] keeps the update under Android's memory limit for widget images. */
@@ -32,6 +33,9 @@ class WidgetRenderer(context: Context) {
 
     fun renderCircle(look: CircleLook, sizeDp: Float, history: Map<Stat, History>, maxPixels: Int): Bitmap =
         image(sizeDp, sizeDp, maxPixels) { circle.draw(it, sizeDp, look, history[look.stat] ?: History()) }
+
+    fun renderPanel(panel: Panel, widthDp: Float, heightDp: Float, readings: Readings, maxPixels: Int): Bitmap =
+        image(widthDp, heightDp, maxPixels) { panels.draw(it, widthDp, heightDp, panel, readings) }
 
     private fun image(widthDp: Float, heightDp: Float, maxPixels: Int, draw: (Canvas) -> Unit): Bitmap {
         val scale = density * minOf(1f, sqrt(maxPixels / (widthDp * heightDp * density * density)))

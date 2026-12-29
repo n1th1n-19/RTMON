@@ -45,6 +45,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Opened by the launcher to pick what an extra widget shows. -->
+        <activity
+            android:name=".PanelPickerActivity"
+            android:exported="true"
+            android:label="@string/panel_picker_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".SystemStatsWidget"
             android:exported="false"
@@ -67,6 +77,54 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_circle"/>
+        </receiver>
+
+        <receiver
+            android:name=".SmallWidget"
+            android:exported="false"
+            android:label="@string/small_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_small"/>
+        </receiver>
+
+        <receiver
+            android:name=".StripWidget"
+            android:exported="false"
+            android:label="@string/strip_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_strip"/>
+        </receiver>
+
+        <receiver
+            android:name=".SquareWidget"
+            android:exported="false"
+            android:label="@string/square_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_square"/>
+        </receiver>
+
+        <receiver
+            android:name=".ClockWidget"
+            android:exported="false"
+            android:label="@string/clock_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock"/>
         </receiver>
 
     </application>

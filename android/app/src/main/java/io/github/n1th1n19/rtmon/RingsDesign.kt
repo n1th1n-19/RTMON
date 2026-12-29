@@ -23,6 +23,15 @@ class RingsDesign(private val kit: DrawKit) : Design {
         }
     }
 
+    /** All four in one line, for a strip with round ends. */
+    fun drawRow(canvas: Canvas, width: Float, height: Float, history: Map<Stat, History>) {
+        val cell = (width - 16f) / 4
+        val radius = minOf(cell / 2 - 5f, height / 2 - 6f)
+        Stat.values().forEachIndexed { i, stat ->
+            drawRing(canvas, 8f + (i + .5f) * cell, height / 2, radius, stat, history[stat] ?: History(), captioned = false)
+        }
+    }
+
     private fun drawRing(canvas: Canvas, x: Float, y: Float, radius: Float, stat: Stat, history: History, captioned: Boolean) {
         val measure = Stats.measure(stat, history.latest)
         val alert = Stats.needsAttention(stat, history.latest)

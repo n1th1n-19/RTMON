@@ -120,9 +120,9 @@ class DrawKit(private val context: Context) {
 
     /** A line of the last readings, with breaks where nothing was measured. [shade] is the fill's opacity, 0 to 255. */
     fun graph(
-        canvas: Canvas, area: RectF, stat: Stat, history: History, color: Int, thickness: Float, shade: Int
+        canvas: Canvas, area: RectF, stat: Stat, history: History, color: Int, thickness: Float, shade: Int,
+        max: Float = if (stat == Stat.NETWORK) history.scale(NETWORK_FLOOR) else 100f
     ) {
-        val max = if (stat == Stat.NETWORK) history.scale(NETWORK_FLOOR) else 100f
         val inset = thickness / 2
         val step = (area.width() - 2 * inset) / (History.SIZE - 1)
         fun x(slot: Int) = area.left + inset + slot * step

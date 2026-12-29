@@ -38,6 +38,9 @@ class WidgetLauncherActivity : Activity() {
         findViewById<Button>(R.id.add_circle_button).setOnClickListener {
             startActivity(Intent(this, CirclePickerActivity::class.java))
         }
+        findViewById<Button>(R.id.add_panel_button).setOnClickListener {
+            startActivity(Intent(this, PanelPickerActivity::class.java))
+        }
         allowRefreshButton.setOnClickListener { openAlarmSettings() }
     }
 

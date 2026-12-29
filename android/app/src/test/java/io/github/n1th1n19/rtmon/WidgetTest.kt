@@ -137,6 +137,79 @@ class WidgetTest {
         }
     }
 
+    @Test fun `draws every extra widget in both themes`() {
+        val usual = SampleData.readings.copy(timeMs = 1_798_479_120_000)
+        val alert = usual.copy(
+            history = mapOf(Stat.CPU to values(88, 93, 100), Stat.BATTERY to values(10, 9, 9), Stat.RAM to values(95)),
+            download = History(), battery = BatteryDetails(Power.ON_BATTERY, 47f, 3.6f), storage = Storage(128_000_000_000, 2_000_000_000),
+            trails = mapOf(Stat.CPU to values(20, 60, null, 88, 93, 100)),
+            cores = usual.cores.mapIndexed { i, core -> if (i > 5) core.copy(current = null) else core },
+        )
+        val nothing = Readings(emptyMap(), History(), History(), emptyMap(), null, null, emptyList(), 0L, null, usual.timeMs)
+        for (night in listOf("notnight", "night")) {
+            RuntimeEnvironment.setQualifiers("+$night")
+            val renderer = WidgetRenderer(app)
+            for (panel in Panel.values()) {
+                val shape = panel.shape
+                val sizes = listOf(shape.width to shape.height, shape.width * .75f to shape.height * .75f, shape.width to 220f)
+                for ((name, readings) in listOf("usual" to usual, "alert" to alert, "nothing" to nothing)) {
+                    sizes.take(if (name == "usual") 3 else 1).forEachIndexed { i, (w, h) ->
+                        val content = renderer.renderPanel(panel, w, h, readings, Int.MAX_VALUE)
+                        assertEquals("$panel corner", Color.TRANSPARENT, content.getPixel(0, 0))
+                        val image = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
+                        Canvas(image).apply {
+                            if (panel.background != 0) drawColor(ContextCompat.getColor(app, panel.backgroundColor))
+                            drawBitmap(content, 0f, 0f, null)
+                        }
+                        savePng("panel-$name$i-$night-${panel.ordinal + 10}-${panel.name}", image)
+                    }
+                    assertTrue(describePanel(app, panel, readings).isNotBlank())
+                }
+            }
+        }
+    }
+
+    @Test fun `extra widgets fit large text and wide squares`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        val renderer = WidgetRenderer(app)
+        for (panel in Panel.values()) {
+            val wide = if (panel.shape == PanelShape.SQUARE) 1.25f else 1f
+            savePng("large-${panel.ordinal + 10}-${panel.name}", renderer.renderPanel(
+                panel, panel.shape.width * wide, panel.shape.height, SampleData.readings, Int.MAX_VALUE
+            ))
+        }
+    }
+
+    @Test fun `extra widgets keep their own choice and share the alarm`() {
+        setBattery(9)
+        val store = PanelStore(app)
+        val first = widgets.createWidget(SmallWidget::class.java, R.layout.widget_system_stats)
+        assertEquals(1, shadowOf(alarms).scheduledAlarms.size)
+        val spoken = widgets.getViewFor(first).findViewById<View>(R.id.widget_content).contentDescription
+        assertTrue("$spoken", spoken.startsWith("battery 9 percent (needs attention)"))
+
+        val second = widgets.createWidget(SmallWidget::class.java, R.layout.widget_system_stats)
+        val picker = Robolectric.buildActivity(
+            PanelPickerActivity::class.java, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, second)
+        ).setup().get()
+        val list = picker.findViewById<android.view.ViewGroup>(R.id.style_list)
+        assertEquals(PanelShape.SMALL.panels.size + 2, list.childCount) // heading and hint first
+        list.getChildAt(2 + PanelShape.SMALL.panels.indexOf(Panel.STORAGE)).performClick()
+        assertTrue(picker.isFinishing)
+        assertEquals(Panel.STORAGE, store.panelOf(second, PanelShape.SMALL))
+        assertEquals(Panel.BATTERY, store.panelOf(first, PanelShape.SMALL))
+    }
+
+    @Test fun `every size draws on a home screen`() {
+        for (shape in PanelShape.values()) for (panel in shape.panels) {
+            PanelStore(app).setNext(panel)
+            val id = widgets.createWidget(shape.provider, R.layout.widget_system_stats)
+            assertTrue("$panel", !widgets.getViewFor(id).findViewById<View>(R.id.widget_content).contentDescription.isNullOrBlank())
+        }
+        val trail = StatsSampler(app).run { readings(sample()) }.trails.getValue(Stat.CPU)
+        assertEquals(1, trail.points.size)
+    }
+
     @Test fun `circles keep their own look and share the alarm`() {
         setBattery(9)
         val store = CircleStore(app)
@@ -179,7 +252,7 @@ class WidgetTest {
     @Test fun `draws the app screens`() {
         for (night in listOf("notnight", "night")) {
             RuntimeEnvironment.setQualifiers("+$night")
-            for (screen in listOf(WidgetLauncherActivity::class.java, StylePickerActivity::class.java, CirclePickerActivity::class.java)) {
+            for (screen in listOf(WidgetLauncherActivity::class.java, StylePickerActivity::class.java, CirclePickerActivity::class.java, PanelPickerActivity::class.java)) {
                 val view = Robolectric.buildActivity(screen).setup().get().window.decorView
                 val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                 view.draw(Canvas(image))
