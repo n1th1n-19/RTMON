@@ -12,8 +12,9 @@ A real-time system monitoring widget for any Android phone (6.0 and up). Shows l
 - Classic design: color-coded line graphs of the last 100 seconds (CPU violet, RAM green, battery blue, network amber), with a break where the screen was off
 - Ten designs: Dot Matrix, Digital cluster (a car dashboard), Race odometer (rev counters and number wheels), Rings, Material You (colors from your wallpaper), Bars, Terminal, Glass (see-through), Focus (one big CPU number) and Classic line graphs. All but Terminal and Glass follow light and dark mode
 - Circle widgets for one reading, from a single cell up, in ten designs: Dot ring, Ring, Gauge, Segments, Liquid, Pie, Pulse, Icon, Rev counter and Digital dial. Add one with **Add a circle widget** in the app. On Android 12+ a long press changes it; on older versions, remove it and add it again
+- Twelve more widgets: Battery, Storage, Uptime, Pill, Network (download and upload), Circle row, Heatmap (the last 13 minutes, one dot per reading), Data odometer, Charge bar, Triple rings, CPU cores, and Clock and stats. See [More widgets](#more-widgets)
 - Resizes from a small 2×1 strip to a full screen, showing what fits
-- Red only ever means "needs attention": high CPU or RAM, or low battery
+- Red only ever means "needs attention": high CPU or RAM, a low or hot battery (45 °C and up), or storage that is 95% full
 - Works with screen readers
 - Automatic light and dark theme support
 - 5-second refresh, paused while the screen is off
@@ -54,6 +55,21 @@ APK output: `app/build/outputs/apk/release/app-release.apk`
 
 ---
 
+## More widgets
+
+**From the app (Android 8+):** open RTMON → **Add another widget** → tap one.
+
+**From the home screen:** the widget list has one entry for each size. On Android 12+ a long press changes what it shows; on older versions, choose when you add it.
+
+| Entry | Size | Shows one of |
+| --- | --- | --- |
+| **RTMON small** | 2×1 | Battery, Storage, Uptime, or a Pill for CPU, RAM, battery or network |
+| **RTMON strip** | 4×1 | Network, Circle row, Heatmap for CPU or network, Data odometer, Charge bar |
+| **RTMON square** | 2×2 | Triple rings, CPU cores |
+| **RTMON clock** | 4×2 | Time and date with the four main stats |
+
+---
+
 ## What the numbers mean
 
 | Stat | Source | Notes |
@@ -63,6 +79,11 @@ APK output: `app/build/outputs/apk/release/app-release.apk`
 | **NET** | `TrafficStats` | Device-wide upload + download bytes/s (Wi-Fi + mobile). Graph scales to the busiest point in the last 100s (min 64 KB/s) |
 | **CPU** (Android 7 and below) | `/proc/stat` | True utilisation |
 | **CPU** (Android 8+) | `/sys/devices/system/cpu/*/cpufreq` | **Frequency load**: current clock ÷ max clock across cores. Android 8+ blocks `/proc/stat` for normal apps (only root/system apps can read real CPU usage), so this is the closest real signal. Tracks load, but isn't identical to it |
+| **Battery details** | `ACTION_BATTERY_CHANGED` | Temperature, voltage and charging state. "Full in" is Android's own estimate (Android 9+), and only shows when the phone gives one |
+| **Storage** | `StatFs` | The part of the phone that holds your apps and files, so the total is smaller than the size on the box |
+| **CPU cores** | `cpufreq` | Current clock ÷ max clock for each core. An empty bar is a core the phone has switched off |
+| **Data used** | `TrafficStats` | Upload + download since the phone last started, Wi-Fi included. It is not your data plan's usage |
+| **Uptime** | `SystemClock` | Time since the phone last started, sleep included |
 
 Network speed (and CPU on Android 7 and below) shows `--` for about 5 seconds after the screen turns on — each rate needs two readings.
 
@@ -82,6 +103,7 @@ const val REFRESH_MS = 5_000L  // Android delays anything faster to 5 seconds
 
 ```kotlin
 const val SIZE = 20  // 20 points × 5s = 100s
+const val TRAIL = 156  // heatmap: 156 points × 5s = 13 minutes
 ```
 
 **Colors** — `res/values/colors.xml` (light) and `res/values-night/colors.xml` (dark):
@@ -121,6 +143,8 @@ const val SIZE = 20  // 20 points × 5s = 100s
 **CPU stuck at 50% on the emulator** — expected: emulator vCPUs report a fixed fake clock (1 of 2 kHz). Real phones report real clocks
 
 **Updates slower than every 5s** — on Android 12, open RTMON and tap **Allow 5-second refresh**
+
+**Clock runs late** — the clock moves with the other readings, so it needs the 5-second refresh. On Android 12, open RTMON and tap **Allow 5-second refresh**
 
 **Stats frozen** — tap the widget or open RTMON, which restarts updates. If it keeps happening, disable battery optimization: Settings → Apps → RTMON → Battery → Unrestricted
 

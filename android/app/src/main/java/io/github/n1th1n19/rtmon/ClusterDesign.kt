@@ -148,14 +148,22 @@ class ClusterDesign(private val kit: DrawKit) : Design {
         val unit = kit.text(canvas, "%", right, middle + size * .15f, kit.labelSize * 1.15f, kit.medium, kit.quiet, Paint.Align.RIGHT)
         kit.text(canvas, measure.number.removeSuffix("%"), right - unit - 4f, middle, size, kit.wide, if (alert) kit.warning else kit.ink, Paint.Align.RIGHT)
 
-        val count = ((right - left) / 8f).toInt()
+        drawSegments(canvas, left, right, barTop, barHeight, 8f, stat, history.level(stat), alert)
+    }
+
+    /** A row of slanted segments, [spacing] apart, lit up to [level]. */
+    fun drawSegments(
+        canvas: Canvas, left: Float, right: Float, barTop: Float, barHeight: Float, spacing: Float,
+        stat: Stat, level: Float, alert: Boolean
+    ) {
+        val count = ((right - left) / spacing).toInt()
         val slant = barHeight * .35f
         val step = (right - left - slant + 2f) / count
         val on = Path()
         val off = Path()
         for (i in 0 until count) {
             val x = left + i * step
-            (if (i < (count * history.level(stat)).roundToInt()) on else off).apply {
+            (if (i < (count * level).roundToInt()) on else off).apply {
                 moveTo(x + slant, barTop)
                 lineTo(x + slant + step - 2f, barTop)
                 lineTo(x + step - 2f, barTop + barHeight)

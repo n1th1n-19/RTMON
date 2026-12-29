@@ -68,6 +68,45 @@ object Stats {
         }
     }
 
+    fun celsius(degrees: Float) = "${degrees.roundToInt()} °C"
+
+    fun volts(volts: Float) = String.format(Locale.US, "%.1f V", volts)
+
+    fun gigahertz(kilohertz: Long) = String.format(Locale.US, "%.1f GHz", kilohertz / 1e6)
+
+    /** Counts in thousands, as Android's storage settings do. */
+    fun gigabytes(bytes: Long): String {
+        val gb = bytes / 1e9
+        return when {
+            gb < 9.95 -> String.format(Locale.US, "%.1f GB", gb)
+            gb < 999.5 -> "${gb.roundToInt()} GB"
+            else -> String.format(Locale.US, "%.1f TB", gb / 1000)
+        }
+    }
+
+    /** The two largest units, such as "3d 14h", "14h 5m" or "5m". */
+    fun duration(ms: Long): String {
+        val minutes = maxOf(0L, ms) / 60_000
+        val hours = minutes / 60
+        return when {
+            hours >= 24 -> "${hours / 24}d ${hours % 24}h"
+            hours > 0 -> "${hours}h ${minutes % 60}m"
+            else -> "${minutes}m"
+        }
+    }
+
+    /** Six odometer digits. They count megabytes, then gigabytes once those no longer fit. */
+    fun odometer(bytes: Long?): Measure {
+        val mb = (bytes ?: return Measure("------", "MB")) / 1_000_000
+        return if (mb <= 999_999) Measure("$mb".padStart(6, '0'), "MB") else Measure("${mb / 1000}".padStart(6, '0'), "GB")
+    }
+
+    /** Time to the next refresh. With a clock on screen, one refresh lands just after each new minute. */
+    fun nextRefresh(nowMs: Long, everyMs: Long, clock: Boolean): Long {
+        val toMinute = 60_000 - nowMs % 60_000
+        return if (clock && toMinute >= everyMs && toMinute < 2 * everyMs) toMinute + 20 else everyMs
+    }
+
     fun needsAttention(stat: Stat, value: Float?): Boolean = when {
         value == null -> false
         stat == Stat.CPU || stat == Stat.RAM -> value >= HIGH_LOAD

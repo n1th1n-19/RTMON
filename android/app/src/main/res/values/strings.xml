@@ -19,6 +19,7 @@
 
     <string name="add_widget">Add widget to home screen</string>
     <string name="add_circle">Add a circle widget</string>
+    <string name="add_panel">Add another widget</string>
     <string name="allow_refresh">Allow 5-second refresh</string>
     <string name="status_added">Widget is on your home screen</string>
     <string name="status_not_added">Widget not added yet</string>
@@ -61,4 +62,47 @@
     <string name="circle_icon">Icon</string>
     <string name="circle_rev_counter">Rev counter</string>
     <string name="circle_digital_dial">Digital dial</string>
+
+    <!-- The extra widgets: names and descriptions in the launcher's list -->
+    <string name="small_label" translatable="false">RTMON small</string>
+    <string name="small_description">Battery, storage, uptime or one reading as a pill</string>
+    <string name="strip_label" translatable="false">RTMON strip</string>
+    <string name="strip_description">Network, four circles, heatmap, data used or charging</string>
+    <string name="square_label" translatable="false">RTMON square</string>
+    <string name="square_description">Three rings or CPU cores</string>
+    <string name="clock_label" translatable="false">RTMON clock</string>
+    <string name="clock_description">Time and date with live readings</string>
+
+    <string name="panel_picker_title">More widgets</string>
+    <string name="panel_hint">Tap one to show it in this widget. The readings are examples.</string>
+    <string name="panel_hint_add">Tap one to add it to your home screen. The readings are examples.</string>
+    <string name="panel_battery">Battery</string>
+    <string name="panel_storage">Storage</string>
+    <string name="panel_uptime">Uptime</string>
+    <string name="panel_pill_cpu">CPU pill</string>
+    <string name="panel_pill_ram">RAM pill</string>
+    <string name="panel_pill_battery">Battery pill</string>
+    <string name="panel_pill_network">Network pill</string>
+    <string name="panel_network">Network</string>
+    <string name="panel_circle_row">Circle row</string>
+    <string name="panel_heatmap_cpu">CPU heatmap</string>
+    <string name="panel_heatmap_network">Network heatmap</string>
+    <string name="panel_odometer">Data odometer</string>
+    <string name="panel_charge">Charge bar</string>
+    <string name="panel_triple">Triple rings</string>
+    <string name="panel_cores">CPU cores</string>
+    <string name="panel_clock">Clock and stats</string>
+
+    <!-- Shown inside the extra widgets, where room is short -->
+    <string name="power_charging">Charging</string>
+    <string name="power_full">Full</string>
+    <string name="power_plugged_in">Plugged in</string>
+    <string name="power_on_battery">On battery</string>
+    <string name="storage_free">%1$s free</string>
+    <string name="uptime_label">Up for</string>
+    <string name="odometer_label">Data used</string>
+    <string name="odometer_since">since restart</string>
+    <string name="charge_full_in">Full in %1$s</string>
+    <string name="cores_fastest">Fastest %1$s</string>
+    <string name="spoken_down_up">download %1$s, upload %2$s</string>
 </resources>

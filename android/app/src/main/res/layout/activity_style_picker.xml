@@ -13,6 +13,7 @@
         android:paddingBottom="24dp">
 
         <TextView
+            android:id="@+id/picker_heading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityHeading="true"

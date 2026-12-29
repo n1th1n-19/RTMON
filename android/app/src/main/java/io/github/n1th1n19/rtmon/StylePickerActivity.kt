@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import kotlin.math.sin
 
 /**
  * Shows every design with sample readings and applies the one you tap.
@@ -88,4 +89,24 @@ object SampleData {
             listOf(4, 6, 10, 30, 44, 38, 22, 12, 8, 16, 40, 66, 80, 74, 52, 36, 28, 34, 46, 40).map { it * 31_000f }
         ),
     )
+
+    /** A wave with a steady ripple on top, so a heatmap has quiet and busy spells. */
+    private fun trail(top: Float) = History(List(History.TRAIL) { i ->
+        top * (.45f + .3f * sin(i / 17f) + .2f * sin(i * 2.3f)).coerceIn(0f, 1f)
+    })
+
+    /** Extra readings to go with [usual]. The clock shows the real time. */
+    val readings: Readings
+        get() = Readings(
+            history = usual,
+            download = History(usual.getValue(Stat.NETWORK).points.map { it!! * .9f }),
+            upload = History(listOf(12, 14, 10, 18, 20, 16, 12, 10, 14, 22, 26, 24, 20, 18, 14, 12, 16, 20, 18, 6).map { it * 31_000f }),
+            trails = mapOf(Stat.CPU to trail(100f), Stat.NETWORK to trail(1_200_000f)),
+            battery = BatteryDetails(Power.CHARGING, 36f, 4.2f, 40 * 60_000L),
+            storage = Storage(128_000_000_000, 37_000_000_000),
+            cores = listOf(34, 41, 28, 52, 66, 72, 58, 90).map { Core(it * 31_000L, 3_100_000L) },
+            uptimeMs = 86 * 3_600_000L,
+            dataBytes = 4_218_000_000,
+            timeMs = System.currentTimeMillis(),
+        )
 }

@@ -47,7 +47,8 @@ class SystemStatsWidget : AppWidgetProvider() {
             scheduleNext(context)
             if (!context.getSystemService(PowerManager::class.java).isInteractive) return
 
-            val history = StatsSampler(context).sample()
+            val sampler = StatsSampler(context)
+            val history = sampler.sample()
             val renderer = WidgetRenderer(context)
             val manager = AppWidgetManager.getInstance(context)
             val styles = StyleStore(context)
@@ -72,17 +73,38 @@ class SystemStatsWidget : AppWidgetProvider() {
                         renderer.renderCircle(look, minOf(width, height), history, maxPixels)
                     })
                 }
+            refreshPanels(context, sampler, history, renderer)
         }
 
-        fun anyWidget(context: Context) =
-            ids(context, SystemStatsWidget::class.java).isNotEmpty() || ids(context, CircleWidget::class.java).isNotEmpty()
+        /** The extra widgets, by what they show and their sizes. */
+        private fun refreshPanels(context: Context, sampler: StatsSampler, history: Map<Stat, History>, renderer: WidgetRenderer) {
+            val shapes = PanelShape.values().associateWith { ids(context, it.provider) }
+            if (shapes.values.all { it.isEmpty() }) return
+            val manager = AppWidgetManager.getInstance(context)
+            val store = PanelStore(context)
+            val readings = sampler.readings(history)
+            shapes.forEach { (shape, ids) ->
+                ids.groupBy { store.panelOf(it, shape) to sizes(manager.getAppWidgetOptions(it), shape.width, shape.height) }
+                    .forEach { (key, group) ->
+                        val (panel, sizes) = key
+                        val description = describePanel(context, panel, readings)
+                        manager.updateAppWidget(group.toIntArray(), views(context, R.layout.widget_system_stats, sizes, description) { width, height, maxPixels ->
+                            setInt(android.R.id.background, "setBackgroundResource", panel.background)
+                            renderer.renderPanel(panel, width, height, readings, maxPixels)
+                        })
+                    }
+            }
+        }
+
+        fun anyWidget(context: Context) = KINDS.any { ids(context, it).isNotEmpty() }
 
         private fun ids(context: Context, provider: Class<*>): IntArray =
             AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, provider))
 
         private fun scheduleNext(context: Context) {
             val alarms = context.getSystemService(AlarmManager::class.java)
-            val at = SystemClock.elapsedRealtime() + REFRESH_MS
+            val clock = ids(context, ClockWidget::class.java).isNotEmpty()
+            val at = SystemClock.elapsedRealtime() + Stats.nextRefresh(System.currentTimeMillis(), REFRESH_MS, clock)
             if (canUseExactAlarms(context)) {
                 alarms.setExact(AlarmManager.ELAPSED_REALTIME, at, tick(context))
             } else {
@@ -102,17 +124,17 @@ class SystemStatsWidget : AppWidgetProvider() {
         )
 
         /** The sizes in dp the launcher may show this widget at, portrait first. */
-        private fun sizes(options: Bundle, default: Float): List<Pair<Float, Float>> {
+        private fun sizes(options: Bundle, width: Float, height: Float = width): List<Pair<Float, Float>> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 @Suppress("DEPRECATION") // The typed version crashes on some Android 13 builds.
                 val exact = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
                     .orEmpty().filter { it.width > 0f && it.height > 0f }.distinct().take(MAX_SIZES)
                 if (exact.isNotEmpty()) return exact.map { it.width to it.height }
             }
-            fun dp(key: String) = options.getInt(key).takeIf { it > 0 }?.toFloat() ?: default
+            fun dp(key: String, default: Float) = options.getInt(key).takeIf { it > 0 }?.toFloat() ?: default
             return listOf(
-                dp(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) to dp(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
-                dp(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) to dp(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+                dp(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width) to dp(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height),
+                dp(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, width) to dp(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height),
             ).distinct()
         }
 
@@ -150,13 +172,7 @@ class SystemStatsWidget : AppWidgetProvider() {
                 val measure = Stats.measure(stat, value)
                 val spoken = when {
                     value == null -> context.getString(R.string.spoken_unknown)
-                    stat == Stat.NETWORK -> context.getString(
-                        when (measure.unit) {
-                            "B/s" -> R.string.spoken_bytes
-                            "KB/s" -> R.string.spoken_kilobytes
-                            else -> R.string.spoken_megabytes
-                        }, measure.number
-                    )
+                    stat == Stat.NETWORK -> speed(context, value)
                     else -> context.getString(R.string.spoken_percent, measure.number.removeSuffix("%"))
                 }
                 val name = when (stat) {
@@ -168,6 +184,20 @@ class SystemStatsWidget : AppWidgetProvider() {
                 val warning = if (Stats.needsAttention(stat, value)) " " + context.getString(R.string.spoken_warning) else ""
                 "${context.getString(name)} $spoken$warning"
             }
+
+        /** A network speed in words. */
+        fun speed(context: Context, value: Float?): String {
+            val measure = Stats.measure(Stat.NETWORK, value ?: return context.getString(R.string.spoken_unknown))
+            val unit = when (measure.unit) {
+                "B/s" -> R.string.spoken_bytes
+                "KB/s" -> R.string.spoken_kilobytes
+                else -> R.string.spoken_megabytes
+            }
+            return context.getString(unit, measure.number)
+        }
+
+        private val KINDS = listOf(SystemStatsWidget::class.java, CircleWidget::class.java) +
+            PanelShape.values().map { it.provider }
 
         private const val DEFAULT_DP = 220f
         private const val DEFAULT_CIRCLE_DP = 74f

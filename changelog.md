@@ -1,3 +1,11 @@
+# 2026-12-29 — Twelve more widgets
+
+## Changes
+- New widgets: Battery, Storage, Uptime, Pill, Network, Circle row, Heatmap, Data odometer, Charge bar, Triple rings, CPU cores, and Clock and stats
+- **Add another widget** in the app shows them all; the home screen's widget list has one entry for each size
+- Red now also marks a battery at 45 °C or more and storage that is 95% full
+- With a clock on the home screen, one refresh lands just after each new minute
+
 # 2026-12-29 — Circle widgets
 
 ## Changes
