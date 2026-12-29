@@ -1,3 +1,9 @@
+# 2026-12-29 — Widget list previews and app icon
+
+## Changes
+- The phone's widget list now shows what each widget looks like, in light and dark. Before, it showed the app icon, which was nearly invisible on a dark background
+- The app icon has a solid background, is drawn in the open-source Doto font, and supports themed icons on Android 13+
+
 # 2026-12-29 — Twelve more widgets
 
 ## Changes

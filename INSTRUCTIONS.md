@@ -130,6 +130,10 @@ All colors are in `android/app/src/main/res/values/colors.xml` (light) and `valu
 
 Each design is one file ending in `Design.kt`, listed in `WidgetStyle.kt`. Run the tests, then look at the pictures in `android/app/build/widget-images/`.
 
+### Widget list previews
+
+The phone's widget list shows `preview_*.webp` from `res/drawable-xxhdpi` and `res/drawable-night-xxhdpi`. After changing a first design or its colors, run the tests and convert the new pictures from `android/app/build/widget-images/preview/` and `preview-night/` to lossless WebP under the same names.
+
 ---
 
 ## Testing

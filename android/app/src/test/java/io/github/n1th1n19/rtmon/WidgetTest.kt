@@ -5,9 +5,11 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.view.View
@@ -26,6 +28,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSystemClock
+import org.xmlpull.v1.XmlPullParser
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -167,6 +170,49 @@ class WidgetTest {
                 }
             }
         }
+    }
+
+    /** Draws the pictures for the launcher's widget list. See INSTRUCTIONS.md for how to update them. */
+    @Test fun `draws the widget list previews`() {
+        val readings = SampleData.readings.copy(timeMs = java.util.GregorianCalendar(2026, 11, 28, 10, 32).timeInMillis)
+        for ((night, suffix) in listOf("notnight" to "", "night" to "-night")) {
+            RuntimeEnvironment.setQualifiers("+$night")
+            val renderer = WidgetRenderer(app)
+            fun preview(name: String, content: Bitmap, background: Int?) {
+                val image = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
+                Canvas(image).apply {
+                    val radius = 28f * app.resources.displayMetrics.density
+                    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+                    if (background != null) {
+                        paint.color = ContextCompat.getColor(app, background)
+                        drawRoundRect(0f, 0f, image.width.toFloat(), image.height.toFloat(), radius, radius, paint)
+                    }
+                    drawBitmap(content, 0f, 0f, null)
+                }
+                savePng("preview$suffix/preview_$name", image)
+            }
+            val main = WidgetStyle.DOT_MATRIX
+            preview("main", renderer.render(main, 330f, 170f, readings.history, Int.MAX_VALUE), main.backgroundColor)
+            preview("circle", renderer.renderCircle(CircleLook(CircleStyle.DOT_RING, Stat.CPU), 74f, readings.history, Int.MAX_VALUE), null)
+            for (shape in PanelShape.values()) {
+                val panel = shape.panels.first()
+                val content = renderer.renderPanel(panel, shape.width, shape.height, readings, Int.MAX_VALUE)
+                preview(shape.name.lowercase(), content, panel.backgroundColor)
+            }
+        }
+    }
+
+    @Test fun `every widget has its own preview`() {
+        val previews = app.packageManager.queryBroadcastReceivers(
+            Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setPackage(app.packageName), PackageManager.GET_META_DATA
+        ).map { receiver ->
+            val parser = receiver.activityInfo.loadXmlMetaData(app.packageManager, AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
+            while (parser.next() != XmlPullParser.START_TAG) Unit
+            parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "previewImage", 0)
+        }
+        assertEquals(6, previews.size)
+        assertEquals(previews.size, previews.distinct().size)
+        for (id in previews) assertTrue(app.resources.getResourceEntryName(id).startsWith("preview_"))
     }
 
     @Test fun `extra widgets fit large text and wide squares`() {

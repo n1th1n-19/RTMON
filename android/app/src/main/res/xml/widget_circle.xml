@@ -7,7 +7,7 @@
     android:minHeight="40dp"
     android:targetCellWidth="1"
     android:targetCellHeight="1"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/preview_circle"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"

@@ -48,4 +48,7 @@
     <color name="terminal_warning">#FF5A52</color>
     <color name="glass_background">#A3080C14</color>
     <color name="glass_warning">#FFB4AB</color>
+
+    <!-- The app icon looks the same in light and dark -->
+    <color name="icon_background">#1A1A1A</color>
 </resources>
