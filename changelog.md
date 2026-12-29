@@ -1,3 +1,9 @@
+# 2026-12-29 — Circle widgets
+
+## Changes
+- New round widget that shows CPU, RAM, battery or network, in ten designs
+- **Add a circle widget** in the app lets you choose the reading and the design first
+
 # 2026-12-29 — Four more designs
 
 ## Changes

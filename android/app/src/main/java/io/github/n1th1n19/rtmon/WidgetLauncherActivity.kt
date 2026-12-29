@@ -35,14 +35,16 @@ class WidgetLauncherActivity : Activity() {
         findViewById<Button>(R.id.choose_style_button).setOnClickListener {
             startActivity(Intent(this, StylePickerActivity::class.java))
         }
+        findViewById<Button>(R.id.add_circle_button).setOnClickListener {
+            startActivity(Intent(this, CirclePickerActivity::class.java))
+        }
         allowRefreshButton.setOnClickListener { openAlarmSettings() }
     }
 
     // Re-check on every return: the pin dialog and permission screen both pause us.
     override fun onResume() {
         super.onResume()
-        val widgetCount = AppWidgetManager.getInstance(this).getAppWidgetIds(widgetProvider).size
-        statusText.setText(if (widgetCount > 0) R.string.status_added else R.string.status_not_added)
+        statusText.setText(if (SystemStatsWidget.anyWidget(this)) R.string.status_added else R.string.status_not_added)
         allowRefreshButton.visibility =
             if (SystemStatsWidget.canUseExactAlarms(this)) View.GONE else View.VISIBLE
         // A force stop or a changed permission cancels the alarms. Opening the app restarts them.

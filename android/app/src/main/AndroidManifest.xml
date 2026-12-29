@@ -35,6 +35,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Opened by the launcher to pick a circle's reading and design. -->
+        <activity
+            android:name=".CirclePickerActivity"
+            android:exported="true"
+            android:label="@string/circle_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".SystemStatsWidget"
             android:exported="false"
@@ -45,6 +55,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_system_stats"/>
+        </receiver>
+
+        <receiver
+            android:name=".CircleWidget"
+            android:exported="false"
+            android:label="@string/circle_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_circle"/>
         </receiver>
 
     </application>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/widget_graph_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/circle_title"
+            android:textColor="@color/widget_ink"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/circle_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="8dp"
+            android:text="@string/circle_hint"
+            android:textColor="@color/widget_label"
+            android:textSize="14sp" />
+
+        <RadioGroup
+            android:id="@+id/circle_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:contentDescription="@string/circle_stat">
+
+            <RadioButton
+                android:id="@+id/circle_cpu"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/circle_stat_cpu"
+                android:textColor="@color/widget_ink" />
+
+            <RadioButton
+                android:id="@+id/circle_ram"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/circle_stat_ram"
+                android:textColor="@color/widget_ink" />
+
+            <RadioButton
+                android:id="@+id/circle_battery"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/circle_stat_battery"
+                android:textColor="@color/widget_ink" />
+
+            <RadioButton
+                android:id="@+id/circle_network"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/circle_stat_network"
+                android:textColor="@color/widget_ink" />
+        </RadioGroup>
+
+        <LinearLayout
+            android:id="@+id/circle_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>
