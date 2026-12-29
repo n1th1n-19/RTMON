@@ -49,6 +49,18 @@
     <color name="glass_background">#A3080C14</color>
     <color name="glass_warning">#FFB4AB</color>
 
+    <!-- RTMON's own screens are always dark. The background is lighter than the widgets, so they stand out. -->
+    <color name="app_background">#272729</color>
+    <color name="app_card">#1A1A1A</color>
+    <color name="app_line">#48484C</color>
+    <color name="app_ink">#FFFFFF</color>
+    <color name="app_quiet">#C2C2C6</color>
+    <color name="app_selected">#4A4A4F</color>
+    <!-- Behind the see-through Glass widget -->
+    <color name="wallpaper_from">#5C7FA8</color>
+    <color name="wallpaper_to">#B5654A</color>
+
     <!-- The app icon looks the same in light and dark -->
     <color name="icon_background">#1A1A1A</color>
+    <color name="icon_pill">#E5202B</color>
 </resources>

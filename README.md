@@ -11,14 +11,14 @@ A real-time system monitoring widget for any Android phone (6.0 and up). Shows l
 - Live CPU, RAM, battery, and network speed — real readings only; shows `--` when a value can't be measured
 - Classic design: color-coded line graphs of the last 100 seconds (CPU violet, RAM green, battery blue, network amber), with a break where the screen was off
 - Ten designs: Dot Matrix, Digital cluster (a car dashboard), Race odometer (rev counters and number wheels), Rings, Material You (colors from your wallpaper), Bars, Terminal, Glass (see-through), Focus (one big CPU number) and Classic line graphs. All but Terminal and Glass follow light and dark mode
-- Circle widgets for one reading, from a single cell up, in ten designs: Dot ring, Ring, Gauge, Segments, Liquid, Pie, Pulse, Icon, Rev counter and Digital dial. Add one from **Add a widget** in the app. On Android 12+ a long press changes it; on older versions, remove it and add it again
+- Circle widgets for one reading, from a single cell up, in ten designs: Dot ring, Ring, Gauge, Segments, Liquid, Pie, Pulse, Icon, Rev counter and Digital dial. Add one from the app. On Android 12+ a long press changes it; on older versions, remove it and add it again
 - Twelve more widgets: Battery, Storage, Uptime, Pill, Network (download and upload), Circle row, Heatmap (the last 13 minutes, one dot per reading), Data odometer, Charge bar, Triple rings, CPU cores, and Clock and stats. See [More widgets](#more-widgets)
 - Resizes from a small 2×1 strip to a full screen, showing what fits
 - Red only ever means "needs attention": high CPU or RAM, a low or hot battery (45 °C and up), or storage that is 95% full
 - Works with screen readers
-- Automatic light and dark theme support
+- Widgets follow your phone's light or dark mode. The app itself is always dark
 - Refreshes every 5, 15 or 60 seconds, paused while the screen is off
-- An app with live readings, details for each one (such as every CPU core, or battery temperature and health), and settings. It has no internet permission
+- An app that shows every widget with your phone's live readings, ready to add with a tap. It also has readings, details for each one (such as every CPU core, or battery temperature and health), and settings. It has no internet permission
 
 ---
 
@@ -42,7 +42,7 @@ APK output: `app/build/outputs/apk/release/app-release.apk`
 
 ## Add to Home Screen
 
-**From the app (Android 8+):** open RTMON → **Add a widget** → **Main widget**. On Android 12, if the **Allow 5-second refresh** button shows, tap it and turn on *Alarms & reminders*.
+**From the app (Android 8+):** open RTMON → tap a widget → **Add to home screen**. On Android 12, if **Allow 5-second refresh** shows under **Readings**, tap it and turn on *Alarms & reminders*.
 
 **Manually:** long-press your home screen → **Widgets** → drag **RTMON** on. On Android 12, then open the RTMON app once to allow the 5-second refresh.
 
@@ -50,14 +50,14 @@ APK output: `app/build/outputs/apk/release/app-release.apk`
 
 ## Choose a design
 
-- **All widgets:** open RTMON → settings (top right) → **Main widget design**.
+- **All widgets:** open RTMON → **Settings** → **Main widget design**.
 - **One widget:** long-press it → **Settings** (Android 12+), or pick when you add it.
 
 ---
 
 ## More widgets
 
-**From the app (Android 8+):** open RTMON → **Add a widget** → **More widgets** → tap one.
+**From the app (Android 8+):** open RTMON → tap one → **Add to home screen**. **Circles**, **Small** and **Wide** at the top show one kind.
 
 **From the home screen:** the widget list has one entry for each size. On Android 12+ a long press changes what it shows; on older versions, choose when you add it.
 
@@ -142,11 +142,11 @@ const val TRAIL = 156  // heatmap: 156 points × 5s = 13 minutes
 
 **CPU stuck at 50% on the emulator** — expected: emulator vCPUs report a fixed fake clock (1 of 2 kHz). Real phones report real clocks
 
-**Updates slower than every 5s** — on Android 12, open RTMON and tap **Allow 5-second refresh**
+**Updates slower than every 5s** — on Android 12, open RTMON → **Readings** and tap **Allow 5-second refresh**
 
-**Clock runs late** — the clock moves with the other readings, so it needs the 5-second refresh. On Android 12, open RTMON and tap **Allow 5-second refresh**
+**Clock runs late** — the clock moves with the other readings, so it needs the 5-second refresh. On Android 12, open RTMON → **Readings** and tap **Allow 5-second refresh**
 
-**Stats frozen** — tap the widget or open RTMON, which restarts updates. If it keeps happening, open RTMON → settings → **If updates stop**
+**Stats frozen** — tap the widget or open RTMON, which restarts updates. If it keeps happening, open RTMON → **Settings** → **If updates stop**
 
 **"App not installed" when updating** — uninstall the old version first (see the note under Install)
 
