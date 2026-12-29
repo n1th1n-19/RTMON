@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -25,9 +26,6 @@ class SystemStatsWidget : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, ids: IntArray) = StyleStore(context).forget(ids)
 
-    override fun onDisabled(context: Context) =
-        context.getSystemService(AlarmManager::class.java).cancel(tick(context))
-
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_TICK) refresh(context)
@@ -41,9 +39,8 @@ class SystemStatsWidget : AppWidgetProvider() {
 
         /** Redraws all widgets and restarts the alarm chain. Safe to call at any time. */
         fun refresh(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, SystemStatsWidget::class.java))
-            if (ids.isEmpty()) return
+            // With the last widget gone, nothing sets the next alarm and the chain ends.
+            if (!anyWidget(context)) return
 
             // Arm first, so a failed draw can't end the chain. It also runs while the
             // screen is off, but these alarms never wake the phone.
@@ -52,13 +49,36 @@ class SystemStatsWidget : AppWidgetProvider() {
 
             val history = StatsSampler(context).sample()
             val renderer = WidgetRenderer(context)
+            val manager = AppWidgetManager.getInstance(context)
             val styles = StyleStore(context)
             // Widgets that look the same share one set of images.
-            ids.groupBy { styles.styleOf(it) to sizes(manager.getAppWidgetOptions(it)) }.forEach { (look, group) ->
-                val (style, sizes) = look
-                manager.updateAppWidget(group.toIntArray(), views(context, renderer, history, style, sizes))
-            }
+            ids(context, SystemStatsWidget::class.java)
+                .groupBy { styles.styleOf(it) to sizes(manager.getAppWidgetOptions(it), DEFAULT_DP) }
+                .forEach { (look, group) ->
+                    val (style, sizes) = look
+                    val description = describe(context, history)
+                    manager.updateAppWidget(group.toIntArray(), views(context, R.layout.widget_system_stats, sizes, description) { width, height, maxPixels ->
+                        setInt(android.R.id.background, "setBackgroundResource", style.background)
+                        renderer.render(style, width, height, history, maxPixels)
+                    })
+                }
+            val circles = CircleStore(context)
+            ids(context, CircleWidget::class.java)
+                .groupBy { circles.lookOf(it) to sizes(manager.getAppWidgetOptions(it), DEFAULT_CIRCLE_DP) }
+                .forEach { (key, group) ->
+                    val (look, sizes) = key
+                    val description = describe(context, history, listOf(look.stat))
+                    manager.updateAppWidget(group.toIntArray(), views(context, R.layout.widget_circle, sizes, description) { width, height, maxPixels ->
+                        renderer.renderCircle(look, minOf(width, height), history, maxPixels)
+                    })
+                }
         }
+
+        fun anyWidget(context: Context) =
+            ids(context, SystemStatsWidget::class.java).isNotEmpty() || ids(context, CircleWidget::class.java).isNotEmpty()
+
+        private fun ids(context: Context, provider: Class<*>): IntArray =
+            AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, provider))
 
         private fun scheduleNext(context: Context) {
             val alarms = context.getSystemService(AlarmManager::class.java)
@@ -82,36 +102,35 @@ class SystemStatsWidget : AppWidgetProvider() {
         )
 
         /** The sizes in dp the launcher may show this widget at, portrait first. */
-        private fun sizes(options: Bundle): List<Pair<Float, Float>> {
+        private fun sizes(options: Bundle, default: Float): List<Pair<Float, Float>> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 @Suppress("DEPRECATION") // The typed version crashes on some Android 13 builds.
                 val exact = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
                     .orEmpty().filter { it.width > 0f && it.height > 0f }.distinct().take(MAX_SIZES)
                 if (exact.isNotEmpty()) return exact.map { it.width to it.height }
             }
-            fun dp(key: String) = options.getInt(key).takeIf { it > 0 }?.toFloat() ?: DEFAULT_DP
+            fun dp(key: String) = options.getInt(key).takeIf { it > 0 }?.toFloat() ?: default
             return listOf(
                 dp(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) to dp(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
                 dp(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) to dp(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
             ).distinct()
         }
 
+        /** One layout per size. [draw] gets a width, a height and a pixel limit, and returns the content. */
         private fun views(
-            context: Context, renderer: WidgetRenderer, history: Map<Stat, History>, style: WidgetStyle,
-            sizes: List<Pair<Float, Float>>
+            context: Context, layout: Int, sizes: List<Pair<Float, Float>>, description: String,
+            draw: RemoteViews.(Float, Float, Int) -> Bitmap
         ): RemoteViews {
             // Android rejects updates whose images exceed 1.5 screens in total, so stay at one.
             val screen = context.resources.displayMetrics
             val maxPixels = screen.widthPixels * screen.heightPixels / sizes.size
-            val description = describe(context, history)
             val open = PendingIntent.getActivity(
                 context, 0, Intent(context, WidgetLauncherActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val views = sizes.map { (width, height) ->
-                RemoteViews(context.packageName, R.layout.widget_system_stats).apply {
-                    setImageViewBitmap(R.id.widget_content, renderer.render(style, width, height, history, maxPixels))
-                    setInt(android.R.id.background, "setBackgroundResource", style.background)
+                RemoteViews(context.packageName, layout).apply {
+                    setImageViewBitmap(R.id.widget_content, draw(width, height, maxPixels))
                     setContentDescription(R.id.widget_content, description)
                     setOnClickPendingIntent(android.R.id.background, open)
                 }
@@ -125,8 +144,8 @@ class SystemStatsWidget : AppWidgetProvider() {
         }
 
         /** What a screen reader says, such as "CPU 48 percent, RAM 62 percent, …". */
-        fun describe(context: Context, history: Map<Stat, History>): String =
-            Stat.values().joinToString(", ") { stat ->
+        fun describe(context: Context, history: Map<Stat, History>, stats: List<Stat> = Stat.values().toList()): String =
+            stats.joinToString(", ") { stat ->
                 val value = history[stat]?.latest
                 val measure = Stats.measure(stat, value)
                 val spoken = when {
@@ -151,6 +170,7 @@ class SystemStatsWidget : AppWidgetProvider() {
             }
 
         private const val DEFAULT_DP = 220f
+        private const val DEFAULT_CIRCLE_DP = 74f
         private const val MAX_SIZES = 4
     }
 }

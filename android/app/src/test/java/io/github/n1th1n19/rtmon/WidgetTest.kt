@@ -120,6 +120,44 @@ class WidgetTest {
         }
     }
 
+    @Test fun `draws every circle in both themes`() {
+        val usual = SampleData.usual
+        val alert = mapOf(Stat.CPU to values(88, 93, 100), Stat.BATTERY to values(10, 9, 9), Stat.RAM to History())
+        for (night in listOf("notnight", "night")) {
+            RuntimeEnvironment.setQualifiers("+$night")
+            val renderer = WidgetRenderer(app)
+            for (style in CircleStyle.values()) for (stat in Stat.values()) for (size in listOf(57f, 74f, 157f)) {
+                for ((name, history) in listOf("usual" to usual, "alert" to alert)) {
+                    val image = renderer.renderCircle(CircleLook(style, stat), size, history, Int.MAX_VALUE)
+                    assertEquals("$style corner", Color.TRANSPARENT, image.getPixel(0, 0))
+                    // Enough pictures to judge by eye; saving all of them is slow.
+                    if (name == "usual" || stat == Stat.CPU) savePng("circle-$name-$night-${size.toInt()}-${style.name}-${stat.name}", image)
+                }
+            }
+        }
+    }
+
+    @Test fun `circles keep their own look and share the alarm`() {
+        setBattery(9)
+        val store = CircleStore(app)
+        store.next = CircleLook(CircleStyle.RING, Stat.BATTERY)
+        val first = widgets.createWidget(CircleWidget::class.java, R.layout.widget_circle)
+        assertEquals(1, shadowOf(alarms).scheduledAlarms.size)
+        val spoken = widgets.getViewFor(first).findViewById<View>(R.id.widget_content).contentDescription
+        assertEquals("battery 9 percent (needs attention)", spoken)
+
+        val second = widgets.createWidget(CircleWidget::class.java, R.layout.widget_circle)
+        val picker = Robolectric.buildActivity(
+            CirclePickerActivity::class.java, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, second)
+        ).setup().get()
+        picker.findViewById<View>(R.id.circle_ram).performClick()
+        val row = picker.findViewById<android.view.ViewGroup>(R.id.circle_list).getChildAt(0) as android.view.ViewGroup
+        row.getChildAt(CircleStyle.DOT_RING.ordinal).performClick()
+        assertTrue(picker.isFinishing)
+        assertEquals(CircleLook(CircleStyle.DOT_RING, Stat.RAM), store.lookOf(second))
+        assertEquals(CircleLook(CircleStyle.RING, Stat.BATTERY), store.lookOf(first))
+    }
+
     @Test fun `the picker applies a design to one widget or to all`() {
         val first = addWidget()
         val second = addWidget()
@@ -141,7 +179,7 @@ class WidgetTest {
     @Test fun `draws the app screens`() {
         for (night in listOf("notnight", "night")) {
             RuntimeEnvironment.setQualifiers("+$night")
-            for (screen in listOf(WidgetLauncherActivity::class.java, StylePickerActivity::class.java)) {
+            for (screen in listOf(WidgetLauncherActivity::class.java, StylePickerActivity::class.java, CirclePickerActivity::class.java)) {
                 val view = Robolectric.buildActivity(screen).setup().get().window.decorView
                 val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                 view.draw(Canvas(image))

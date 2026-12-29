@@ -11,6 +11,7 @@ A real-time system monitoring widget for any Android phone (6.0 and up). Shows l
 - Live CPU, RAM, battery, and network speed — real readings only; shows `--` when a value can't be measured
 - Classic design: color-coded line graphs of the last 100 seconds (CPU violet, RAM green, battery blue, network amber), with a break where the screen was off
 - Ten designs: Dot Matrix, Digital cluster (a car dashboard), Race odometer (rev counters and number wheels), Rings, Material You (colors from your wallpaper), Bars, Terminal, Glass (see-through), Focus (one big CPU number) and Classic line graphs. All but Terminal and Glass follow light and dark mode
+- Circle widgets for one reading, from a single cell up, in ten designs: Dot ring, Ring, Gauge, Segments, Liquid, Pie, Pulse, Icon, Rev counter and Digital dial. Add one with **Add a circle widget** in the app. On Android 12+ a long press changes it; on older versions, remove it and add it again
 - Resizes from a small 2×1 strip to a full screen, showing what fits
 - Red only ever means "needs attention": high CPU or RAM, or low battery
 - Works with screen readers

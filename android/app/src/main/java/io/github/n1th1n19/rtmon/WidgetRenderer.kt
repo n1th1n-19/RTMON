@@ -18,12 +18,22 @@ class WidgetRenderer(context: Context) {
     private val density = context.resources.displayMetrics.density
     private val kit = DrawKit(context)
     private val compact = CompactDesign(kit)
+    private val circle by lazy { CircleDesign(kit) }
     private val designs = mutableMapOf<WidgetStyle, Design>()
 
     /** [maxPixels] keeps the update under Android's memory limit for widget images. */
     fun render(
         style: WidgetStyle, widthDp: Float, heightDp: Float, history: Map<Stat, History>, maxPixels: Int
-    ): Bitmap {
+    ): Bitmap = image(widthDp, heightDp, maxPixels) { canvas ->
+        kit.surface = kit.color(style.backgroundColor)
+        val design = if (heightDp < COMPACT_HEIGHT) compact else designs.getOrPut(style) { style.design(kit) }
+        design.draw(canvas, widthDp, heightDp, history)
+    }
+
+    fun renderCircle(look: CircleLook, sizeDp: Float, history: Map<Stat, History>, maxPixels: Int): Bitmap =
+        image(sizeDp, sizeDp, maxPixels) { circle.draw(it, sizeDp, look, history[look.stat] ?: History()) }
+
+    private fun image(widthDp: Float, heightDp: Float, maxPixels: Int, draw: (Canvas) -> Unit): Bitmap {
         val scale = density * minOf(1f, sqrt(maxPixels / (widthDp * heightDp * density * density)))
         val bitmap = Bitmap.createBitmap(
             (widthDp * scale).toInt().coerceAtLeast(1),
@@ -32,9 +42,7 @@ class WidgetRenderer(context: Context) {
         )
         val canvas = Canvas(bitmap)
         canvas.scale(scale, scale)
-        kit.surface = kit.color(style.backgroundColor)
-        val design = if (heightDp < COMPACT_HEIGHT) compact else designs.getOrPut(style) { style.design(kit) }
-        design.draw(canvas, widthDp, heightDp, history)
+        draw(canvas)
         return bitmap
     }
 

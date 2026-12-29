@@ -84,7 +84,7 @@ class RaceDesign(private val kit: DrawKit) : Design {
         drawWheels(canvas, digits, wheels, middle, fitted, Paint.Align.RIGHT)
     }
 
-    private fun drawDial(canvas: Canvas, x: Float, y: Float, radius: Float, stat: Stat, history: History) {
+    fun drawDial(canvas: Canvas, x: Float, y: Float, radius: Float, stat: Stat, history: History) {
         // Network has no fixed maximum, so its dial has no numbers and no redline.
         val scaled = stat != Stat.NETWORK
         val alert = Stats.needsAttention(stat, history.latest)
@@ -111,12 +111,20 @@ class RaceDesign(private val kit: DrawKit) : Design {
         drawNeedle(canvas, x, y, radius, .86f, history.level(stat), alert)
     }
 
-    private fun drawSmallDial(canvas: Canvas, x: Float, y: Float, radius: Float, stat: Stat, history: History) {
+    /** [named] writes the name on the face, for a dial with no label outside. */
+    fun drawSmallDial(
+        canvas: Canvas, x: Float, y: Float, radius: Float, stat: Stat, history: History, named: Boolean = false
+    ) {
         val alert = Stats.needsAttention(stat, history.latest)
         drawFace(canvas, x, y, radius, stat, ticks = 20, edge = 4f, major = 1.5f)
-        val size = maxOf(radius * .4f, 11f)
+        val measure = Stats.measure(stat, history.latest)
+        val size = if (named) radius * .34f else maxOf(radius * .4f, 11f)
+        if (named) {
+            val name = measure.unit.ifEmpty { kit.name(stat) }
+            kit.text(canvas, name, x, y + radius * .36f, radius * .28f, kit.condensed, kit.quiet, Paint.Align.CENTER)
+        }
         kit.text(
-            canvas, Stats.measure(stat, history.latest).number, x, y + radius * .68f, size, kit.condensed,
+            canvas, measure.number, x, y + radius * if (named) .7f else .68f, size, kit.condensed,
             if (alert) kit.warning else kit.ink, Paint.Align.CENTER
         )
         if (alert) kit.warning(canvas, x, y - radius * .4f, size = 5f)

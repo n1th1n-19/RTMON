@@ -242,6 +242,7 @@ adb uninstall io.github.n1th1n19.rtmon
 | `…/rtmon/WidgetRenderer.kt` | Turns a design into an image at the widget's size |
 | `…/rtmon/*Design.kt`, `DrawKit.kt` | The designs, and the shapes they share |
 | `…/rtmon/StylePickerActivity.kt` | Screen for choosing a design |
+| `…/rtmon/Circle*.kt` | The round widget: its designs, saved looks and picker |
 | `android/app/src/main/res/layout/widget_system_stats.xml` | Widget background and image |
 | `android/app/src/main/res/values/colors.xml` | Light theme colors |
 | `android/app/src/main/res/values-night/colors.xml` | Dark theme colors |

@@ -36,7 +36,7 @@ class ClusterDesign(private val kit: DrawKit) : Design {
         }
     }
 
-    private fun drawDial(canvas: Canvas, x: Float, y: Float, radius: Float, stat: Stat, history: History) {
+    fun drawDial(canvas: Canvas, x: Float, y: Float, radius: Float, stat: Stat, history: History) {
         val measure = Stats.measure(stat, history.latest)
         val alert = Stats.needsAttention(stat, history.latest)
         fun disc(r: Float, color: Int) {
@@ -80,6 +80,30 @@ class ClusterDesign(private val kit: DrawKit) : Design {
         kit.text(canvas, kit.unit(measure), x, y + radius * .27f, unit, kit.medium, kit.quiet, Paint.Align.CENTER)
         if (alert) kit.warning(canvas, x, y - radius * .37f, size = radius * .075f)
         kit.text(canvas, kit.name(stat), x, y + radius * .82f, maxOf(radius * .18f, 12f), kit.bold, kit.ink, Paint.Align.CENTER)
+    }
+
+    /** For one-cell circles: no scale, just the arc and the number. */
+    fun drawSmallDial(canvas: Canvas, x: Float, y: Float, radius: Float, stat: Stat, history: History) {
+        val measure = Stats.measure(stat, history.latest)
+        val alert = Stats.needsAttention(stat, history.latest)
+        fun disc(r: Float, color: Int) {
+            kit.fill.color = color
+            canvas.drawCircle(x, y, r, kit.fill)
+            kit.arc(canvas, x, y, r, 0f, 360f, 1f, hairline)
+        }
+        disc(radius, kit.color(R.color.cluster_face))
+        val arc = radius * .84f
+        kit.arc(canvas, x, y, arc, START, SWEEP, radius * .13f, track, Paint.Cap.BUTT)
+        gradient(stat, alert, x - radius * .5f, y + radius * .6f, x + radius * .3f, y - radius * .6f) {
+            kit.arc(canvas, x, y, arc, START, SWEEP * history.level(stat), radius * .13f, kit.ink, Paint.Cap.BUTT)
+        }
+        disc(radius * .7f, kit.color(R.color.cluster_disc))
+        val number = measure.number.removeSuffix("%")
+        val size = kit.fit(number, radius * .5f, kit.wide, radius * 1.15f)
+        kit.text(canvas, number, x, y - radius * .04f, size, kit.wide, if (alert) kit.warning else kit.ink, Paint.Align.CENTER)
+        val name = measure.unit.ifEmpty { kit.name(stat) }
+        kit.text(canvas, name, x, y + radius * .38f, radius * .29f, kit.medium, kit.quiet, Paint.Align.CENTER)
+        if (alert) kit.warning(canvas, x, y - radius * .45f, size = radius * .11f)
     }
 
     /** RAM above network, between the two dials. */

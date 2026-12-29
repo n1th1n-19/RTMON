@@ -18,6 +18,7 @@
     <string name="spoken_warning">(needs attention)</string>
 
     <string name="add_widget">Add widget to home screen</string>
+    <string name="add_circle">Add a circle widget</string>
     <string name="allow_refresh">Allow 5-second refresh</string>
     <string name="status_added">Widget is on your home screen</string>
     <string name="status_not_added">Widget not added yet</string>
@@ -37,6 +38,27 @@
     <string name="style_classic">Classic</string>
     <string name="picker_title">Choose a design</string>
     <string name="picker_hint">Tap a design to use it for this widget. The readings are examples.</string>
-    <string name="picker_hint_all">Tap a design to use it for all your RTMON widgets. The readings are examples.</string>
+    <string name="picker_hint_all">Tap a design to use it for all your RTMON widgets except circles. The readings are examples.</string>
     <string name="picker_current">%1$s (in use)</string>
+
+    <string name="circle_label" translatable="false">RTMON circle</string>
+    <string name="circle_description">One live reading in a circle</string>
+    <string name="circle_title">Circle widget</string>
+    <string name="circle_hint">Choose what to show, then tap a design. The readings are examples.</string>
+    <string name="circle_hint_add">Choose what to show, then tap a design to add it to your home screen. The readings are examples.</string>
+    <string name="circle_stat">Reading to show</string>
+    <string name="circle_stat_cpu">CPU</string>
+    <string name="circle_stat_ram">RAM</string>
+    <string name="circle_stat_battery">Battery</string>
+    <string name="circle_stat_network">Network</string>
+    <string name="circle_dot_ring">Dot ring</string>
+    <string name="circle_ring">Ring</string>
+    <string name="circle_gauge">Gauge</string>
+    <string name="circle_segments">Segments</string>
+    <string name="circle_liquid">Liquid</string>
+    <string name="circle_pie">Pie</string>
+    <string name="circle_pulse">Pulse</string>
+    <string name="circle_icon">Icon</string>
+    <string name="circle_rev_counter">Rev counter</string>
+    <string name="circle_digital_dial">Digital dial</string>
 </resources>
