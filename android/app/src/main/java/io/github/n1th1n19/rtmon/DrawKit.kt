@@ -63,7 +63,11 @@ class DrawKit(private val context: Context) {
         }
     )
 
-    fun peak(percent: Int): String = context.getString(R.string.peak, percent)
+    fun peak(percent: Int): String {
+        val seconds = Settings(context).refreshSeconds * History.SIZE
+        return if (seconds < 120) context.getString(R.string.peak, percent, seconds)
+        else context.getString(R.string.peak_minutes, percent, seconds / 60)
+    }
 
     /** The unit to print next to a number that has its own percent sign removed. */
     fun unit(measure: Measure) =

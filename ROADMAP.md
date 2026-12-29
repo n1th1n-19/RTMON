@@ -9,12 +9,12 @@ RTMON is a system monitor for any Android phone. It is published on GitHub only.
 - Ten designs: Dot Matrix, Digital cluster, Race odometer, Rings, Material You, Bars, Terminal, Glass, Focus and Classic
 - Circle widgets for one reading, in ten designs
 - Twelve more widgets: battery, storage, network, heatmap, clock and others
+- An app with live readings, details, first-run help and settings
 - Tests for every calculation
 
 ## Next
 
 - **Android 16:** target the current Android version
-- **A usable app:** live readings, details for each stat, first-run help, theme and refresh settings
 
 ## Later
 

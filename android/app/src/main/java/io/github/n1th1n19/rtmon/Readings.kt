@@ -3,13 +3,19 @@ package io.github.n1th1n19.rtmon
 enum class Power { CHARGING, FULL, PLUGGED_IN, ON_BATTERY }
 
 /** [fullInMs] is null when the phone gives no estimate. */
-data class BatteryDetails(val power: Power, val celsius: Float?, val volts: Float?, val fullInMs: Long? = null) {
+data class BatteryDetails(
+    val power: Power, val celsius: Float?, val volts: Float?, val fullInMs: Long? = null,
+    /** Names to show, as string resources. */
+    val source: Int? = null, val health: Int? = null,
+) {
     val hot get() = celsius != null && celsius >= HOT
 
     private companion object {
         const val HOT = 45f
     }
 }
+
+data class Memory(val usedBytes: Long, val totalBytes: Long)
 
 data class Storage(val totalBytes: Long, val freeBytes: Long) {
     val usedPercent get() = if (totalBytes > 0L) (totalBytes - freeBytes) * 100f / totalBytes else 0f
@@ -23,7 +29,7 @@ data class Storage(val totalBytes: Long, val freeBytes: Long) {
 /** Clock speeds in kHz. [current] is null while the phone has the core switched off. */
 data class Core(val current: Long?, val max: Long)
 
-/** Everything the extra widgets show. A null means the phone doesn't say. */
+/** Everything the app and the extra widgets show. A null means the phone doesn't say. */
 data class Readings(
     val history: Map<Stat, History>,
     val download: History,
@@ -36,6 +42,9 @@ data class Readings(
     val uptimeMs: Long,
     val dataBytes: Long?,
     val timeMs: Long,
+    val memory: Memory? = null,
+    /** False when CPU is clock load, because the phone hides its real use. */
+    val trueCpu: Boolean = false,
 ) {
     fun of(stat: Stat) = history[stat] ?: History()
 }

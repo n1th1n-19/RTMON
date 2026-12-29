@@ -1,3 +1,12 @@
+# 2026-12-29 — A real app
+
+## Changes
+- The app now opens on live readings for CPU, memory, battery and network, with a plain line at the top that says if anything needs attention
+- Tap a reading for details: every CPU core, memory used and free, battery temperature, voltage and health, download and upload
+- Settings: light or dark app, widget updates every 5, 15 or 60 seconds, and the main widget's design
+- A first-run screen, one **Add a widget** page, and help for phones that stop widgets to save battery
+- The screens use Jetpack Compose, which makes the download about 2 MB instead of 0.8 MB
+
 # 2026-12-29 — Widget list previews and app icon
 
 ## Changes
