@@ -6,6 +6,7 @@ import android.content.Context
 enum class WidgetStyle(val title: Int, val background: Int, val backgroundColor: Int) {
     DOT_MATRIX(R.string.style_dot_matrix, R.drawable.widget_background, R.color.widget_background),
     CLUSTER(R.string.style_cluster, R.drawable.widget_background_cluster, R.color.cluster_background),
+    RACE(R.string.style_race, R.drawable.widget_background_race, R.color.race_background),
     RINGS(R.string.style_rings, R.drawable.widget_background, R.color.widget_background),
     MATERIAL_YOU(R.string.style_material, R.drawable.widget_background_material, R.color.material_background),
     CLASSIC(R.string.style_classic, R.drawable.widget_background, R.color.widget_background);
@@ -13,6 +14,7 @@ enum class WidgetStyle(val title: Int, val background: Int, val backgroundColor:
     fun design(kit: DrawKit): Design = when (this) {
         DOT_MATRIX -> DotMatrixDesign(kit)
         CLUSTER -> ClusterDesign(kit)
+        RACE -> RaceDesign(kit)
         RINGS -> RingsDesign(kit)
         MATERIAL_YOU -> MaterialDesign(kit)
         CLASSIC -> ClassicDesign(kit)

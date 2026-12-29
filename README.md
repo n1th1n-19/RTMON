@@ -10,7 +10,7 @@ A real-time system monitoring widget for any Android phone (6.0 and up). Shows l
 
 - Live CPU, RAM, battery, and network speed — real readings only; shows `--` when a value can't be measured
 - Classic design: color-coded line graphs of the last 100 seconds (CPU violet, RAM green, battery blue, network amber), with a break where the screen was off
-- Five designs, each in light and dark: Dot Matrix, Digital cluster (a car dashboard), Rings, Material You (colors from your wallpaper) and Classic line graphs
+- Six designs, each in light and dark: Dot Matrix, Digital cluster (a car dashboard), Race odometer (rev counters and number wheels), Rings, Material You (colors from your wallpaper) and Classic line graphs
 - Resizes from a small 2×1 strip to a full screen, showing what fits
 - Red only ever means "needs attention": high CPU or RAM, or low battery
 - Works with screen readers
@@ -153,4 +153,4 @@ See [ROADMAP.md](ROADMAP.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The number font in Digital cluster is a cut-down [Saira](https://github.com/Omnibus-Type/Saira), under the [SIL Open Font License](licenses/Saira-OFL.txt).
+MIT — see [LICENSE](LICENSE). The fonts in Digital cluster and Race odometer are cut-down versions of [Saira](https://github.com/Omnibus-Type/Saira), under the [SIL Open Font License](licenses/Saira-OFL.txt).
